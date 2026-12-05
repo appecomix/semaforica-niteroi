@@ -41,29 +41,32 @@
         textarea.expansivel { min-height: 38px; resize: vertical; }
         textarea.infinito { min-height: 110px; resize: vertical; }
 
-        .seletor-busca-box { position: relative; }
-        .lista-dropdown-custom {
-            position: absolute;
-            top: 100%;
-            left: 0;
-            right: 0;
-            max-height: 210px;
+        .lista-selecao-box {
+            max-height: 185px;
             overflow-y: auto;
             border: 1px solid #ccc;
+            padding: 8px 10px;
             border-radius: 4px;
             background: #fafafa;
-            z-index: 200;
-            box-shadow: 0 6px 14px rgba(0,0,0,0.14);
+            margin-bottom: 10px;
         }
-        .item-dropdown-custom {
-            padding: 8px 10px;
-            border-bottom: 1px solid #eceff1;
+        .item-lista-ctrl {
+            padding: 7px 8px;
+            border-bottom: 1px solid #e6e9ec;
             cursor: pointer;
             font-size: 13px;
-            text-align: left;
+            border-radius: 3px;
         }
-        .item-dropdown-custom:hover { background: #e0f2f1; }
-        .item-dropdown-custom:last-child { border-bottom: none; }
+        .item-lista-ctrl:hover {
+            background: #e0f2f1;
+        }
+        .item-lista-ctrl.selecionado {
+            background: #b2dfdb;
+            font-weight: bold;
+        }
+        .item-lista-ctrl:last-child {
+            border-bottom: none;
+        }
 
         .radio-group { display: flex; align-items: center; gap: 16px; margin-bottom: 10px; flex-wrap: wrap; }
         .radio-group label { margin: 0; font-weight: normal; cursor: pointer; display: flex; align-items: center; gap: 5px; }
@@ -165,10 +168,10 @@
     <form id="formOS">
         <fieldset>
             <legend>Identificação do Serviço</legend>
-            <label for="osControladora">Controladora:</label>
-            <div class="seletor-busca-box">
-                <input type="text" id="osControladora" placeholder="Clique para selecionar ou digite código / endereço..." required autocomplete="off">
-                <div id="listaControladorasDropdown" class="lista-dropdown-custom hidden"></div>
+            <label for="osControladora">Controladora (Pesquise por número/código ou endereço e clique na lista):</label>
+            <input type="text" id="osControladora" placeholder="Clique ou digite o número ou endereço da controladora..." required autocomplete="off">
+            <div id="listaControladorasContainer" class="lista-selecao-box">
+                Carregando controladoras...
             </div>
 
             <label style="margin-top: 8px;">Tipo de Serviço:</label>
@@ -193,7 +196,7 @@
             <legend>Detalhamento Técnico</legend>
             <div id="blocoCodigosNiteroi" class="hidden" style="margin-bottom: 12px;">
                 <label>Código do Serviço (Selecione um ou mais):</label>
-                <div id="listaCodigosContainer" style="max-height: 170px; overflow-y: auto; border: 1px solid #ccc; padding: 10px; border-radius: 4px; background: #fafafa;">
+                <div id="listaCodigosContainer" class="lista-selecao-box">
                     Carregando códigos...
                 </div>
             </div>
@@ -754,9 +757,10 @@
         }).filter(x => x.rotulo);
     }
 
-    function renderListaControladorasDropdown(filtroTexto = "") {
-        const dropdown = document.getElementById("listaControladorasDropdown");
+    function renderListaControladoras(filtroTexto = "") {
+        const box = document.getElementById("listaControladorasContainer");
         const termo = String(filtroTexto || "").trim().toLowerCase();
+        const valorAtual = String(document.getElementById("osControladora").value || "").trim();
         const lista = normalizarListaControladoras(dadosIniciaisFilial.controladoras);
 
         const filtrados = termo
@@ -767,45 +771,44 @@
               )
             : lista;
 
-        dropdown.innerHTML = "";
+        box.innerHTML = "";
 
-        if (filtrados.length === 0) {
-            dropdown.innerHTML = `<div class="item-dropdown-custom" style="color:#666; cursor:default;">Nenhuma controladora encontrada.</div>`;
-            dropdown.classList.remove("hidden");
+        if (!lista.length) {
+            box.innerHTML = `<div style="padding:6px; color:#666; font-size:13px;">Carregando controladoras...</div>`;
+            return;
+        }
+
+        if (!filtrados.length) {
+            box.innerHTML = `<div style="padding:6px; color:#666; font-size:13px;">Nenhuma controladora encontrada para "${filtroTexto}".</div>`;
             return;
         }
 
         filtrados.forEach(item => {
             const div = document.createElement("div");
-            div.className = "item-dropdown-custom";
+            div.className = "item-lista-ctrl" + (valorAtual === item.rotulo ? " selecionado" : "");
             div.innerHTML = item.endereco
                 ? `<b>${item.codigo}</b> - ${item.endereco}`
                 : `<b>${item.codigo}</b>`;
 
-            div.addEventListener("mousedown", (e) => {
-                e.preventDefault();
+            div.addEventListener("click", () => {
                 document.getElementById("osControladora").value = item.rotulo;
-                dropdown.classList.add("hidden");
+                renderListaControladoras(item.rotulo);
             });
 
-            dropdown.appendChild(div);
+            box.appendChild(div);
         });
-
-        dropdown.classList.remove("hidden");
     }
 
-    const inputControladora = document.getElementById("osControladora");
-    inputControladora.addEventListener("focus", () => renderListaControladorasDropdown(inputControladora.value));
-    inputControladora.addEventListener("click", () => renderListaControladorasDropdown(inputControladora.value));
-    inputControladora.addEventListener("input", () => renderListaControladorasDropdown(inputControladora.value));
-    inputControladora.addEventListener("blur", () => {
-        setTimeout(() => {
-            document.getElementById("listaControladorasDropdown").classList.add("hidden");
-        }, 150);
+    document.getElementById("osControladora").addEventListener("input", function() {
+        renderListaControladoras(this.value);
+    });
+
+    document.getElementById("osControladora").addEventListener("focus", function() {
+        renderListaControladoras(this.value);
     });
 
     function preencherCombosNovaOS() {
-        document.getElementById("listaControladorasDropdown").classList.add("hidden");
+        renderListaControladoras("");
 
         const boxCod = document.getElementById("listaCodigosContainer");
         boxCod.innerHTML = "";
