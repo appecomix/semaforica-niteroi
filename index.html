@@ -4,9 +4,10 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Ordem de Serviço - Ecomix</title>
-    <!-- Bibliotecas para PDF -->
+    <!-- Bibliotecas para PDF e Gráficos -->
     <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.5.28/jspdf.plugin.autotable.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
     <style>
         :root { 
             --bg: #e0f2f1;
@@ -21,7 +22,7 @@
         }
         * { box-sizing: border-box; }
         body { font-family: Arial, sans-serif; background-color: var(--bg); margin: 0; padding: 10px; color: #333; }
-        .container { width: 100%; max-width: 920px; background: white; margin: 0 auto; padding: 18px; border-radius: 8px; box-shadow: 0 4px 12px rgba(0,0,0,0.1); }
+        .container { width: 100%; max-width: 960px; background: white; margin: 0 auto; padding: 18px; border-radius: 8px; box-shadow: 0 4px 12px rgba(0,0,0,0.1); }
         .box-central { width: 100%; max-width: 440px; margin: 25px auto; background: white; padding: 24px; border-radius: 8px; box-shadow: 0 4px 14px rgba(0,0,0,0.12); text-align: center; border-top: 5px solid var(--brand-green); }
         .hidden { display: none !important; }
         
@@ -31,7 +32,7 @@
         
         .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 12px; }
         .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px; }
-        .grid-4 { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 10px; }
+        .grid-4 { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; }
 
         label { display: block; margin-bottom: 5px; font-weight: bold; font-size: 13px; color: #444; text-align: left; }
         input[type="text"], input[type="password"], input[type="date"], input[type="time"], input[type="number"], textarea, select {
@@ -84,6 +85,10 @@
         .sub-tabs { display: flex; gap: 8px; margin-bottom: 15px; flex-wrap: wrap; }
         .sub-tabs button { width: auto; flex: 1; margin: 0; padding: 10px; font-size: 14px; }
         .resumo-box { background: #f1f8f7; border: 1px solid #b2dfdb; border-radius: 6px; padding: 10px 14px; margin-top: 10px; font-size: 13px; }
+        .graficos-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 16px; margin-top: 16px; }
+        .grafico-card { border: 1px solid #ddd; border-radius: 6px; padding: 12px; background: #fafafa; }
+        .grafico-card h3 { margin: 0 0 10px 0; font-size: 15px; color: #333; text-align: center; }
+        .grafico-card canvas { max-height: 300px; width: 100% !important; }
     </style>
 </head>
 <body>
@@ -321,10 +326,10 @@
                 <label for="consEquipe">Equipe:</label>
                 <select id="consEquipe">
                     <option value="">Todas</option>
-                    <option value="1">01</option>
-                    <option value="2">02</option>
-                    <option value="3">03</option>
-                    <option value="4">04</option>
+                    <option value="01">01</option>
+                    <option value="02">02</option>
+                    <option value="03">03</option>
+                    <option value="04">04</option>
                 </select>
             </div>
         </div>
@@ -454,19 +459,22 @@
 
     <fieldset>
         <legend>Configuração do Relatório</legend>
-        <div class="grid-4">
-            <div>
-                <label for="relTipo">Tipo de Relatório:</label>
-                <select id="relTipo">
-                    <option value="os_periodo">Ordens de Serviço por Período</option>
-                    <option value="atividade_equipe">Atividade de Equipe por Período</option>
-                    <option value="uso_materiais">Uso de Materiais por Período</option>
-                    <option value="uso_material_tecnico">Uso de Material por Técnico e Filial</option>
-                    <option value="notas_entrada">Nota de Entrada por Período</option>
-                    <option value="entrada_materiais">Entrada de Materiais por Período</option>
-                    <option value="transferencias_periodo">Transferências por Período e Filial</option>
-                </select>
-            </div>
+
+        <!-- Linha superior exclusiva para Tipo de Relatório -->
+        <div style="margin-bottom: 8px;">
+            <label for="relTipo">Tipo de Relatório:</label>
+            <select id="relTipo">
+                <option value="os_periodo">Ordens de Serviço por Período</option>
+                <option value="atividade_equipe">Atividade de Equipe por Período</option>
+                <option value="uso_materiais">Uso de Materiais por Período</option>
+                <option value="uso_material_tecnico">Uso de Material por Técnico e Filial</option>
+                <option value="notas_entrada">Nota de Entrada por Período</option>
+                <option value="entrada_materiais">Entrada de Materiais por Período</option>
+                <option value="transferencias_periodo">Transferências por Período e Filial</option>
+            </select>
+        </div>
+
+        <div class="grid-3">
             <div>
                 <label for="relFilial">Filial:</label>
                 <select id="relFilial"></select>
@@ -500,6 +508,18 @@
     </fieldset>
 
     <div id="resumoRelatorio" class="resumo-box hidden"></div>
+
+    <!-- Gráficos de Barras e Fatia para Atividade por Equipe -->
+    <div id="blocoGraficosEquipe" class="graficos-grid hidden">
+        <div class="grafico-card">
+            <h3>Gráfico de Barras — O.S por Equipe</h3>
+            <canvas id="canvasBarrasEquipe"></canvas>
+        </div>
+        <div class="grafico-card">
+            <h3>Gráfico de Fatia — Participação por Equipe</h3>
+            <canvas id="canvasFatiaEquipe"></canvas>
+        </div>
+    </div>
 
     <div style="overflow-x: auto;">
         <table id="tabelaRelatorio">
@@ -535,6 +555,8 @@
     let cacheConsultaOS = [];
     let cacheEstoqueAtual = [];
     let cacheRelatorioAtual = { tipo: "", filial: "", periodoTxt: "", headers: [], rows: [], resumoTexto: "" };
+    let graficoBarrasEquipe = null;
+    let graficoFatiaEquipe = null;
 
     function normalizarDataBR(valor) {
         const s = String(valor || "").trim();
@@ -1757,6 +1779,71 @@
         });
     }
 
+    function destruirGraficosEquipe() {
+        if (graficoBarrasEquipe) {
+            graficoBarrasEquipe.destroy();
+            graficoBarrasEquipe = null;
+        }
+        if (graficoFatiaEquipe) {
+            graficoFatiaEquipe.destroy();
+            graficoFatiaEquipe = null;
+        }
+    }
+
+    function renderizarGraficosEquipe(contagemEquipes) {
+        destruirGraficosEquipe();
+        document.getElementById("blocoGraficosEquipe").classList.remove("hidden");
+
+        const chaves = Object.keys(contagemEquipes || {});
+        const labels = chaves.map(k => `Equipe ${k}`);
+        const valores = chaves.map(k => Number(contagemEquipes[k]) || 0);
+        const cores = ["#00897b", "#007bff", "#ff9800", "#6f42c1", "#25d366", "#dc3545"];
+
+        const ctxBarras = document.getElementById("canvasBarrasEquipe").getContext("2d");
+        graficoBarrasEquipe = new Chart(ctxBarras, {
+            type: "bar",
+            data: {
+                labels: labels,
+                datasets: [{
+                    label: "Quantidade de O.S",
+                    data: valores,
+                    backgroundColor: labels.map((_, i) => cores[i % cores.length]),
+                    borderRadius: 4
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: true,
+                plugins: { legend: { display: false } },
+                scales: {
+                    y: {
+                        beginAtZero: true,
+                        ticks: { stepSize: 1 }
+                    }
+                }
+            }
+        });
+
+        const ctxFatia = document.getElementById("canvasFatiaEquipe").getContext("2d");
+        graficoFatiaEquipe = new Chart(ctxFatia, {
+            type: "pie",
+            data: {
+                labels: labels,
+                datasets: [{
+                    data: valores,
+                    backgroundColor: labels.map((_, i) => cores[i % cores.length])
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: true,
+                plugins: {
+                    legend: { position: "bottom" }
+                }
+            }
+        });
+    }
+
     document.getElementById("btnGerarRelatorio").addEventListener("click", function() {
         const btn = this;
         const tipo = document.getElementById("relTipo").value;
@@ -1799,6 +1886,10 @@
         const thead = document.querySelector("#tabelaRelatorio thead");
         const tbody = document.querySelector("#tabelaRelatorio tbody");
         const resumoBox = document.getElementById("resumoRelatorio");
+        const blocoGraficos = document.getElementById("blocoGraficosEquipe");
+
+        blocoGraficos.classList.add("hidden");
+        destruirGraficosEquipe();
 
         let headers = [];
         let rows = [];
@@ -1817,6 +1908,7 @@
             rows = Object.keys(contagem).map(eq => [`Equipe ${eq}`, String(contagem[eq])]);
             const totalGeral = rows.reduce((acc, r) => acc + (Number(r[1]) || 0), 0);
             resumoTexto = `<b>Filial:</b> ${filial} | <b>Período:</b> ${periodoTxt} | <b>Total Geral de O.S:</b> ${totalGeral}`;
+            renderizarGraficosEquipe(contagem);
         } else if (tipo === "uso_materiais" || tipo === "uso_material_tecnico") {
             headers = ["O.S", "Data", "Controladora", "Técnico", "Material", "Quantidade"];
             const regs = res.registros || [];
@@ -1894,6 +1986,22 @@
             headStyles: { fillColor: [111, 66, 193], textColor: [255, 255, 255], fontStyle: "bold" },
             styles: { fontSize: 8.5, cellPadding: 2 }
         });
+
+        let proxY = (doc.lastAutoTable && doc.lastAutoTable.finalY) ? doc.lastAutoTable.finalY + 10 : 80;
+        if (cacheRelatorioAtual.tipo === "atividade_equipe") {
+            const cBarras = document.getElementById("canvasBarrasEquipe");
+            const cFatia = document.getElementById("canvasFatiaEquipe");
+            if (cBarras && cFatia && !document.getElementById("blocoGraficosEquipe").classList.contains("hidden")) {
+                try {
+                    if (proxY + 65 > 195) {
+                        doc.addPage();
+                        proxY = 15;
+                    }
+                    doc.addImage(cBarras.toDataURL("image/png"), "PNG", 14, proxY, 125, 65);
+                    doc.addImage(cFatia.toDataURL("image/png"), "PNG", 148, proxY, 125, 65);
+                } catch (e) {}
+            }
+        }
 
         doc.save(`Relatorio_${cacheRelatorioAtual.tipo}_${cacheRelatorioAtual.filial}.pdf`);
     });
