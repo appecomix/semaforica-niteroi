@@ -4,10 +4,9 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Ordem de Serviço - Ecomix</title>
-    <!-- Bibliotecas para PDF e Gráficos -->
+    <!-- Bibliotecas para PDF -->
     <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.5.28/jspdf.plugin.autotable.min.js"></script>
-    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
     <style>
         :root { 
             --bg: #e0f2f1;
@@ -22,7 +21,7 @@
         }
         * { box-sizing: border-box; }
         body { font-family: Arial, sans-serif; background-color: var(--bg); margin: 0; padding: 10px; color: #333; }
-        .container { width: 100%; max-width: 960px; background: white; margin: 0 auto; padding: 18px; border-radius: 8px; box-shadow: 0 4px 12px rgba(0,0,0,0.1); }
+        .container { width: 100%; max-width: 920px; background: white; margin: 0 auto; padding: 18px; border-radius: 8px; box-shadow: 0 4px 12px rgba(0,0,0,0.1); }
         .box-central { width: 100%; max-width: 440px; margin: 25px auto; background: white; padding: 24px; border-radius: 8px; box-shadow: 0 4px 14px rgba(0,0,0,0.12); text-align: center; border-top: 5px solid var(--brand-green); }
         .hidden { display: none !important; }
         
@@ -41,33 +40,6 @@
         textarea.expansivel { min-height: 38px; resize: vertical; }
         textarea.infinito { min-height: 110px; resize: vertical; }
 
-        .lista-selecao-box {
-            max-height: 185px;
-            overflow-y: auto;
-            border: 1px solid #ccc;
-            padding: 8px 10px;
-            border-radius: 4px;
-            background: #fafafa;
-            margin-bottom: 10px;
-        }
-        .item-lista-ctrl {
-            padding: 7px 8px;
-            border-bottom: 1px solid #e6e9ec;
-            cursor: pointer;
-            font-size: 13px;
-            border-radius: 3px;
-        }
-        .item-lista-ctrl:hover {
-            background: #e0f2f1;
-        }
-        .item-lista-ctrl.selecionado {
-            background: #b2dfdb;
-            font-weight: bold;
-        }
-        .item-lista-ctrl:last-child {
-            border-bottom: none;
-        }
-
         .radio-group { display: flex; align-items: center; gap: 16px; margin-bottom: 10px; flex-wrap: wrap; }
         .radio-group label { margin: 0; font-weight: normal; cursor: pointer; display: flex; align-items: center; gap: 5px; }
         .radio-group input[type="radio"] { width: auto; margin: 0; }
@@ -80,7 +52,7 @@
         button:hover, .btn-link:hover { background-color: var(--brand-green-hover); }
         button:disabled { opacity: 0.6; cursor: not-allowed; }
         
-        .btn-menu { height: 50px; font-size: 15px; margin-bottom: 9px; }
+        .btn-menu { height: 52px; font-size: 16px; margin-bottom: 10px; }
         .btn-secondary { background-color: #6c757d; }
         .btn-secondary:hover { background-color: #5a6268; }
         .btn-whats { background-color: var(--whatsapp); }
@@ -94,7 +66,7 @@
         .btn-info { background-color: var(--info); }
         .btn-info:hover { background-color: #138496; }
         .btn-purple { background-color: var(--purple); }
-        .btn-purple:hover { background-color: #59359a; }
+        .btn-purple:hover { background-color: #59339d; }
 
         .checkbox-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 8px; }
         .checkbox-item { display: flex; align-items: center; gap: 8px; background: #f8f9fa; padding: 7px; border-radius: 4px; border: 1px solid #e2e6ea; }
@@ -111,10 +83,7 @@
         .modal-content { background: white; padding: 20px; border-radius: 8px; max-width: 680px; width: 100%; max-height: 90vh; overflow-y: auto; }
         .sub-tabs { display: flex; gap: 8px; margin-bottom: 15px; flex-wrap: wrap; }
         .sub-tabs button { width: auto; flex: 1; margin: 0; padding: 10px; font-size: 14px; }
-        .card-destaque { background: #e8f5e9; border: 1px solid #a5d6a7; border-radius: 6px; padding: 12px; margin-bottom: 12px; font-size: 14px; color: #1b5e20; }
-        .charts-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 18px; margin-top: 15px; }
-        .chart-card { background: #fafafa; border: 1px solid #e0e0e0; border-radius: 8px; padding: 12px; }
-        .qtd-mensal-input { width: 95px !important; padding: 6px !important; margin: 0 !important; font-size: 13px !important; }
+        .resumo-box { background: #f1f8f7; border: 1px solid #b2dfdb; border-radius: 6px; padding: 10px 14px; margin-top: 10px; font-size: 13px; }
     </style>
 </head>
 <body>
@@ -149,11 +118,11 @@
     <div id="tituloFilialMenu" style="font-size: 16px; font-weight: bold; color: var(--brand-green); margin-bottom: 4px;"></div>
     <div id="infoUsuarioMenu" style="font-size: 12px; color: #666; margin-bottom: 18px;"></div>
 
-    <button type="button" id="btnIrNovaOS" class="btn-menu">1 - Nova Ordem de Serviço</button>
-    <button type="button" id="btnIrConsultaOS" class="btn-menu btn-primary">2 - Consulta Ordem de Serviço</button>
-    <a id="btnIrMapa" href="#" target="_blank" class="btn-link btn-menu btn-info">3 - Mapa das Controladoras</a>
-    <button type="button" id="btnIrEstoque" class="btn-menu btn-warning">4 - Controle de Estoque</button>
-    <button type="button" id="btnIrRelatorios" class="btn-menu btn-purple hidden">5 - Relatórios</button>
+    <button type="button" id="btnIrNovaOS" class="btn-menu">📋 Nova Ordem de Serviço</button>
+    <button type="button" id="btnIrConsultaOS" class="btn-menu btn-primary">📄 Consulta Ordem de Serviço</button>
+    <a id="btnIrMapa" href="#" target="_blank" class="btn-link btn-menu btn-info">🌎 Mapa das Controladoras</a>
+    <button type="button" id="btnIrEstoque" class="btn-menu btn-warning">📦 Controle de Estoque</button>
+    <button type="button" id="btnIrRelatorios" class="btn-menu btn-purple hidden">📊 Relatórios</button>
 
     <button type="button" id="btnSair" class="btn-secondary" style="margin-top: 15px; font-size: 13px; padding: 8px;">Sair / Trocar Filial</button>
 </div>
@@ -168,11 +137,9 @@
     <form id="formOS">
         <fieldset>
             <legend>Identificação do Serviço</legend>
-            <label for="osControladora">Controladora (Pesquise por número/código ou endereço e clique na lista):</label>
-            <input type="text" id="osControladora" placeholder="Clique ou digite o número ou endereço da controladora..." required autocomplete="off">
-            <div id="listaControladorasContainer" class="lista-selecao-box">
-                Carregando controladoras...
-            </div>
+            <label for="osControladora">Controladora:</label>
+            <input type="text" id="osControladora" list="datalistControladoras" placeholder="Clique para selecionar ou digite para buscar..." required autocomplete="off">
+            <datalist id="datalistControladoras"></datalist>
 
             <label style="margin-top: 8px;">Tipo de Serviço:</label>
             <div class="radio-group">
@@ -196,7 +163,7 @@
             <legend>Detalhamento Técnico</legend>
             <div id="blocoCodigosNiteroi" class="hidden" style="margin-bottom: 12px;">
                 <label>Código do Serviço (Selecione um ou mais):</label>
-                <div id="listaCodigosContainer" class="lista-selecao-box">
+                <div id="listaCodigosContainer" style="max-height: 170px; overflow-y: auto; border: 1px solid #ccc; padding: 10px; border-radius: 4px; background: #fafafa;">
                     Carregando códigos...
                 </div>
             </div>
@@ -354,10 +321,10 @@
                 <label for="consEquipe">Equipe:</label>
                 <select id="consEquipe">
                     <option value="">Todas</option>
-                    <option value="01">01</option>
-                    <option value="02">02</option>
-                    <option value="03">03</option>
-                    <option value="04">04</option>
+                    <option value="1">01</option>
+                    <option value="2">02</option>
+                    <option value="3">03</option>
+                    <option value="4">04</option>
                 </select>
             </div>
         </div>
@@ -452,18 +419,14 @@
     <div id="subTelaTransferencia" class="hidden">
         <fieldset>
             <legend>Novo Pedido de Transferência entre Filiais</legend>
-            <div class="grid-3">
+            <div class="grid-2">
                 <div>
-                    <label for="transOrigem">Filial Origem (Quem enviará o material):</label>
-                    <select id="transOrigem">
+                    <label for="transDestino">Solicitar para / Enviar para Filial:</label>
+                    <select id="transDestino">
                         <option value="Niterói">Niterói</option>
                         <option value="Rio das Ostras">Rio das Ostras</option>
                         <option value="Arraial do Cabo">Arraial do Cabo</option>
                     </select>
-                </div>
-                <div>
-                    <label for="transDestinoFixo">Filial Destino (Receberá o material):</label>
-                    <input type="text" id="transDestinoFixo" readonly style="background: #e9ecef; font-weight: bold;">
                 </div>
                 <div>
                     <label for="transData">Data do Pedido:</label>
@@ -482,7 +445,7 @@
     </div>
 </div>
 
-<!-- TELA DE RELATÓRIOS GERENCIAIS (SUPERVISORES) -->
+<!-- TELA RELATÓRIOS GERENCIAIS (SUPERVISORES) -->
 <div id="telaRelatorios" class="container hidden">
     <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px;">
         <h2>Relatórios Gerenciais</h2>
@@ -490,53 +453,62 @@
     </div>
 
     <fieldset>
-        <legend>Seleção de Relatório e Filtros</legend>
-        <div class="grid-2">
+        <legend>Configuração do Relatório</legend>
+        <div class="grid-4">
             <div>
                 <label for="relTipo">Tipo de Relatório:</label>
                 <select id="relTipo">
-                    <option value="os_periodo">Ordens de Serviço por período por filial</option>
-                    <option value="uso_materiais">Uso de Materiais por período por filial</option>
-                    <option value="uso_material_tecnico">Uso de Material por técnico e filial (com assinatura)</option>
-                    <option value="estoque_filial">Estoque atual por filial</option>
-                    <option value="atividade_equipe">Atividade de equipe por período (Gráficos)</option>
-                    <option value="notas_entrada">Nota de Entrada por período</option>
-                    <option value="entrada_materiais">Entrada de Materiais por período</option>
-                    <option value="transferencias_periodo">Transferências por período e filial</option>
+                    <option value="os_periodo">Ordens de Serviço por Período</option>
+                    <option value="atividade_equipe">Atividade de Equipe por Período</option>
+                    <option value="uso_materiais">Uso de Materiais por Período</option>
+                    <option value="uso_material_tecnico">Uso de Material por Técnico e Filial</option>
+                    <option value="notas_entrada">Nota de Entrada por Período</option>
+                    <option value="entrada_materiais">Entrada de Materiais por Período</option>
+                    <option value="transferencias_periodo">Transferências por Período e Filial</option>
                 </select>
             </div>
             <div>
                 <label for="relFilial">Filial:</label>
                 <select id="relFilial"></select>
             </div>
-        </div>
-
-        <div class="grid-4" style="margin-top: 4px;">
-            <div id="boxRelDataIni">
+            <div>
                 <label for="relDataInicio">Data Inicial:</label>
                 <input type="date" id="relDataInicio">
             </div>
-            <div id="boxRelDataFim">
+            <div>
                 <label for="relDataFim">Data Final:</label>
                 <input type="date" id="relDataFim">
             </div>
+        </div>
+
+        <div class="grid-2">
             <div id="boxRelTecnico" class="hidden">
                 <label for="relTecnico">Técnico:</label>
-                <select id="relTecnico"><option value="">Todos os Técnicos</option></select>
+                <select id="relTecnico"><option value="">Todos</option></select>
             </div>
             <div id="boxRelMaterial" class="hidden">
                 <label for="relMaterial">Material:</label>
-                <select id="relMaterial"><option value="">Todos os Materiais</option></select>
+                <select id="relMaterial"><option value="">Todos</option></select>
             </div>
         </div>
 
-        <div class="grid-2" style="margin-top: 8px;">
-            <button type="button" id="btnGerarRelatorio" class="btn-primary">📊 Gerar Relatório</button>
-            <button type="button" id="btnExportarRelatorioPDF" class="btn-pdf hidden">📄 Exportar Relatório em PDF</button>
+        <div class="grid-3" style="margin-top: 8px;">
+            <button type="button" id="btnGerarRelatorio" class="btn-purple">📈 Gerar Relatório</button>
+            <button type="button" id="btnExportarPDFRelatorio" class="btn-pdf">📄 Exportar PDF</button>
+            <button type="button" id="btnExportarCSVRelatorio" class="btn-info">📊 Exportar CSV</button>
         </div>
     </fieldset>
 
-    <div id="areaResultadoRelatorio"></div>
+    <div id="resumoRelatorio" class="resumo-box hidden"></div>
+
+    <div style="overflow-x: auto;">
+        <table id="tabelaRelatorio">
+            <thead></thead>
+            <tbody>
+                <tr><td style="text-align:center;">Selecione os filtros e clique em Gerar Relatório.</td></tr>
+            </tbody>
+        </table>
+    </div>
 </div>
 
 <script>
@@ -562,13 +534,11 @@
     let osNumeroSalvo = null;
     let cacheConsultaOS = [];
     let cacheEstoqueAtual = [];
-    let cacheRelatorioAtual = null;
-    let chartBarrasInst = null;
-    let chartPizzaInst = null;
+    let cacheRelatorioAtual = { tipo: "", filial: "", periodoTxt: "", headers: [], rows: [], resumoTexto: "" };
 
     function normalizarDataBR(valor) {
         const s = String(valor || "").trim();
-        if (!s || s === "-") return s === "-" ? "-" : "";
+        if (!s) return "";
         const matchBR = s.match(/(\d{2}\/\d{2}\/\d{4})/);
         if (matchBR) return matchBR[1];
         const matchISO = s.match(/(\d{4})-(\d{2})-(\d{2})/);
@@ -576,64 +546,10 @@
         return s;
     }
 
-    function formatarDataISOparaBR(iso) {
-        if (!iso || iso === "-") return "-";
-        return normalizarDataBR(iso);
-    }
-
-    function formatarTecnicoSeguro(tec) {
-        const limpo = String(tec || "").trim();
-        if (!limpo || limpo === "0" || limpo === "-") return "-";
-        return limpo;
-    }
-
-    function normalizarChaveMaterial(nome) {
-        return String(nome || "")
-            .normalize("NFD")
-            .replace(/[\u0300-\u036f]/g, "")
-            .replace(/\s+/g, " ")
-            .trim()
-            .toLowerCase();
-    }
-
-    function extrairNumeroQuantidade(qtdVal) {
-        if (typeof qtdVal === "number") return isNaN(qtdVal) ? "" : qtdVal;
-        const m = String(qtdVal || "").replace(",", ".").match(/(\d+(?:\.\d+)?)/);
-        return m ? Number(m[1]) : "";
-    }
-
-    function desenharCabecalhoPDFEcomix(doc, tituloRelatorio, subtituloInfo) {
-        const imgLogo = document.getElementById("logoPrincipal");
-        const agora = new Date();
-        const pad = n => String(n).padStart(2, "0");
-        const dataRel = `${pad(agora.getDate())}/${pad(agora.getMonth() + 1)}/${agora.getFullYear()} ${pad(agora.getHours())}:${pad(agora.getMinutes())}`;
-
-        if (imgLogo) {
-            try {
-                doc.addImage(imgLogo, "PNG", 14, 9, 34, 10);
-            } catch (e) {}
-        }
-
-        doc.setFontSize(13);
-        doc.setTextColor(0, 105, 92);
-        doc.setFont("helvetica", "bold");
-        doc.text("Ecomix Gestão e Planejamento", 52, 14);
-
-        doc.setFontSize(10);
-        doc.setTextColor(30, 30, 30);
-        doc.setFont("helvetica", "bold");
-        doc.text(tituloRelatorio, 52, 19);
-
-        doc.setFontSize(8.5);
-        doc.setTextColor(80, 80, 80);
-        doc.setFont("helvetica", "normal");
-        doc.text(`${subtituloInfo}  |  Emitido em: ${dataRel}`, 14, 24);
-
-        doc.setDrawColor(0, 137, 123);
-        doc.setLineWidth(0.5);
-        doc.line(14, 26.5, 196, 26.5);
-
-        return 31;
+    function converterISOparaBR(iso) {
+        if (!iso || !iso.includes("-")) return normalizarDataBR(iso);
+        const p = iso.split("-");
+        return `${p[2]}/${p[1]}/${p[0]}`;
     }
 
     function abrirTela(id) {
@@ -654,7 +570,6 @@
         abrirTela("telaLogin");
     });
 
-    // --- LOGIN ---
     document.getElementById("formLogin").addEventListener("submit", function(e) {
         e.preventDefault();
         const filial = document.getElementById("loginFilial").value;
@@ -669,16 +584,13 @@
 
         const url = `${URL_APPS_SCRIPT}?action=login&filial=${encodeURIComponent(filial)}&usuario=${encodeURIComponent(usuario)}&senha=${encodeURIComponent(senha)}`;
 
-        fetch(url, { method: "GET", cache: "no-store" })
-        .then(r => {
-            if (!r.ok) throw new Error("HTTP " + r.status);
-            return r.json();
-        })
+        fetch(url)
+        .then(r => r.json())
         .then(res => {
             btn.disabled = false;
             btn.innerText = "Entrar";
 
-            if (res && res.result === "success") {
+            if (res.result === "success") {
                 sessao = {
                     usuario: res.user,
                     perfil: res.perfil,
@@ -701,14 +613,14 @@
                 abrirTela("telaMenu");
                 carregarDadosIniciaisDaFilial(sessao.filial);
             } else {
-                msg.innerText = (res && res.error) ? res.error : "Usuário ou senha incorretos.";
+                msg.innerText = res.error || "Usuário ou senha incorretos.";
             }
         })
         .catch(err => {
             btn.disabled = false;
             btn.innerText = "Entrar";
             msg.innerText = "Erro de conexão ao tentar autenticar.";
-            console.error("Erro no login:", err);
+            console.error(err);
         });
     });
 
@@ -719,12 +631,12 @@
                 if (data.result === "success") {
                     dadosIniciaisFilial = data;
                     preencherCombosNovaOS();
+                    atualizarComboMateriaisRelatorio();
                 }
             })
             .catch(err => console.error("Erro ao carregar dados iniciais:", err));
     }
 
-    // --- NOVA OS ---
     document.getElementById("btnIrNovaOS").addEventListener("click", () => {
         document.getElementById("formOS").reset();
         document.getElementById("spanFilialOS").innerText = sessao.filial;
@@ -745,70 +657,14 @@
         abrirTela("telaNovaOS");
     });
 
-    function normalizarListaControladoras(rawList) {
-        return (rawList || []).map(item => {
-            if (typeof item === "string") {
-                return { codigo: item, endereco: "", rotulo: item };
-            }
-            const codigo = String(item.codigo || item.numero || item.rotulo || "").trim();
-            const endereco = String(item.endereco || item.descricao || "").trim();
-            const rotulo = item.rotulo || (endereco ? `${codigo} - ${endereco}` : codigo);
-            return { codigo, endereco, rotulo };
-        }).filter(x => x.rotulo);
-    }
-
-    function renderListaControladoras(filtroTexto = "") {
-        const box = document.getElementById("listaControladorasContainer");
-        const termo = String(filtroTexto || "").trim().toLowerCase();
-        const valorAtual = String(document.getElementById("osControladora").value || "").trim();
-        const lista = normalizarListaControladoras(dadosIniciaisFilial.controladoras);
-
-        const filtrados = termo
-            ? lista.filter(item =>
-                item.rotulo.toLowerCase().includes(termo) ||
-                item.codigo.toLowerCase().includes(termo) ||
-                item.endereco.toLowerCase().includes(termo)
-              )
-            : lista;
-
-        box.innerHTML = "";
-
-        if (!lista.length) {
-            box.innerHTML = `<div style="padding:6px; color:#666; font-size:13px;">Carregando controladoras...</div>`;
-            return;
-        }
-
-        if (!filtrados.length) {
-            box.innerHTML = `<div style="padding:6px; color:#666; font-size:13px;">Nenhuma controladora encontrada para "${filtroTexto}".</div>`;
-            return;
-        }
-
-        filtrados.forEach(item => {
-            const div = document.createElement("div");
-            div.className = "item-lista-ctrl" + (valorAtual === item.rotulo ? " selecionado" : "");
-            div.innerHTML = item.endereco
-                ? `<b>${item.codigo}</b> - ${item.endereco}`
-                : `<b>${item.codigo}</b>`;
-
-            div.addEventListener("click", () => {
-                document.getElementById("osControladora").value = item.rotulo;
-                renderListaControladoras(item.rotulo);
-            });
-
-            box.appendChild(div);
-        });
-    }
-
-    document.getElementById("osControladora").addEventListener("input", function() {
-        renderListaControladoras(this.value);
-    });
-
-    document.getElementById("osControladora").addEventListener("focus", function() {
-        renderListaControladoras(this.value);
-    });
-
     function preencherCombosNovaOS() {
-        renderListaControladoras("");
+        const dl = document.getElementById("datalistControladoras");
+        dl.innerHTML = "";
+        dadosIniciaisFilial.controladoras.forEach(c => {
+            const opt = document.createElement("option");
+            opt.value = c;
+            dl.appendChild(opt);
+        });
 
         const boxCod = document.getElementById("listaCodigosContainer");
         boxCod.innerHTML = "";
@@ -836,7 +692,6 @@
         const listaCompletaMat = [...dadosIniciaisFilial.materiais];
         if (!listaCompletaMat.some(m => m.toLowerCase().includes("fita isolante"))) listaCompletaMat.push("Fita Isolante");
         if (!listaCompletaMat.some(m => m.toLowerCase().includes("auto fus"))) listaCompletaMat.push("Fita de Auto Fusão");
-        if (!listaCompletaMat.some(m => m.toLowerCase().includes("luva"))) listaCompletaMat.push("Luva");
 
         listaCompletaMat.forEach((mat, idx) => {
             const isFita = mat.toLowerCase().includes("fita isolante") || mat.toLowerCase().includes("auto fus");
@@ -846,7 +701,7 @@
             div.innerHTML = `
                 <input type="checkbox" class="chk-mat-os" data-nome="${mat}" data-fita="${isFita}" data-cabo="${isCabo}" id="mat_os_${idx}">
                 <label for="mat_os_${idx}" style="margin:0; font-size:12px; flex:1; cursor:pointer;">${mat}</label>
-                ${isFita ? '<span style="font-size:11px; color:#666;">(Uso geral)</span>' : `<input type="number" step="any" class="qtd-mat-os" min="0" placeholder="${isCabo ? 'Metros' : 'Qtd'}" style="width:72px; padding:4px; margin:0;">`}
+                ${isFita ? '<span style="font-size:11px; color:#666;">(Uso geral)</span>' : `<input type="number" class="qtd-mat-os" min="1" placeholder="${isCabo ? 'Metros' : 'Qtd'}" style="width:72px; padding:4px; margin:0;">`}
             `;
             gridMat.appendChild(div);
         });
@@ -875,6 +730,9 @@
             );
         } else if (mod.toLowerCase() === "dataprom") {
             campos.push(
+                { id: "osTensaoMais5", label: "Tensão +5V:" },
+                { id: "osTensaoMenos5", label: "Tensão -5V:" },
+                { id: "osTensaoMais12", label: "Tensão +12V:" },
                 { id: "osFusiveis", label: "Fusíveis:" },
                 { id: "osPadronizada", label: "Padronizada:" },
                 { id: "osNobreak", label: "Nobreak:" }
@@ -935,7 +793,6 @@
         });
     });
 
-    // --- REVISÃO E SALVAMENTO ---
     document.getElementById("formOS").addEventListener("submit", function(e) {
         e.preventDefault();
 
@@ -989,15 +846,8 @@
         }
 
         const getVal = id => document.getElementById(id) ? document.getElementById(id).value.trim() : "";
-        
         const dtIniISO = getVal("osDataInicial");
         const dtFinISO = getVal("osDataFinal");
-        
-        const converterISOparaBR = (iso) => {
-            if (!iso || !iso.includes("-")) return normalizarDataBR(iso);
-            const p = iso.split("-");
-            return `${p[2]}/${p[1]}/${p[0]}`;
-        };
 
         osEmRevisao = {
             action: "salvarOS",
@@ -1016,9 +866,9 @@
             tensao_75vcc: getVal("osTensao75"),
             tensao_12vcc: getVal("osTensao12"),
             tensao_24vcc: getVal("osTensao24"),
-            tensao_mais5v: "",
-            tensao_menos5v: "",
-            tensao_mais12v: "",
+            tensao_mais5v: getVal("osTensaoMais5"),
+            tensao_menos5v: getVal("osTensaoMenos5"),
+            tensao_mais12v: getVal("osTensaoMais12"),
             cabo_flex: getVal("osCaboFlex"),
             fusiveis: getVal("osFusiveis"),
             nobreak: getVal("osNobreak"),
@@ -1062,7 +912,7 @@
         if (d.modelo_controlador.toLowerCase() === "cross") {
             html += `<div class="revisao-linha"><b>Saída CC:</b> 7,5V: ${d.tensao_75vcc} | 12V: ${d.tensao_12vcc} | 24V: ${d.tensao_24vcc} | <b>Fusíveis:</b> ${d.fusiveis} | <b>Nobreak:</b> ${d.nobreak} | <b>Padronizada:</b> ${d.padronizada}</div>`;
         } else if (d.modelo_controlador.toLowerCase() === "dataprom") {
-            html += `<div class="revisao-linha"><b>Fusíveis:</b> ${d.fusiveis} | <b>Nobreak:</b> ${d.nobreak} | <b>Padronizada:</b> ${d.padronizada}</div>`;
+            html += `<div class="revisao-linha"><b>Saída CC:</b> +5V: ${d.tensao_mais5v} | -5V: ${d.tensao_menos5v} | +12V: ${d.tensao_mais12v} | <b>Fusíveis:</b> ${d.fusiveis} | <b>Nobreak:</b> ${d.nobreak} | <b>Padronizada:</b> ${d.padronizada}</div>`;
         } else if (d.modelo_controlador.toLowerCase() === "tesc") {
             html += `<div class="revisao-linha"><b>Cabo Flex:</b> ${d.cabo_flex} | <b>Fusíveis:</b> ${d.fusiveis} | <b>Nobreak:</b> ${d.nobreak}</div>`;
         }
@@ -1106,14 +956,13 @@
                 alert("Erro ao salvar: " + (res.error || "Tente novamente."));
             }
         })
-        .catch(err => {
+        .catch(() => {
             btn.disabled = false;
             btn.innerText = "✅ Confirmar e Enviar para Planilha";
             alert("Erro de comunicação ao salvar a O.S.");
         });
     });
 
-    // --- WHATSAPP ---
     function gerarMensagemWhatsApp(d, numOS) {
         const dtIni = normalizarDataBR(d.data_inicial);
         const dtFin = normalizarDataBR(d.data_final);
@@ -1145,7 +994,11 @@
         } else if (mod === "dataprom") {
             msg += ` *Nobreak:* ${d.nobreak}\n` +
                    ` *Fusíveis:* ${d.fusiveis}\n` +
-                   ` *Padronizada:* ${d.padronizada}\n\n`;
+                   ` *Padronizada:* ${d.padronizada}\n` +
+                   ` *Saída da fonte de Alimentação (CC):*\n` +
+                   ` *+5V:* ${d.tensao_mais5v}\n` +
+                   ` *-5V:* ${d.tensao_menos5v}\n` +
+                   ` *+12V:* ${d.tensao_mais12v}\n\n`;
         } else if (mod === "tesc") {
             msg += ` *Cabo Flex:* ${d.cabo_flex}\n` +
                    ` *Nobreak:* ${d.nobreak}\n` +
@@ -1177,7 +1030,6 @@
         window.open(`https://api.whatsapp.com/send?text=${encodeURIComponent(texto)}`, "_blank");
     });
 
-    // --- CONSULTA OS ---
     document.getElementById("btnIrConsultaOS").addEventListener("click", () => {
         const boxFilial = document.getElementById("boxFiltroFilialConsulta");
         const boxTec = document.getElementById("boxFiltroTecnicoConsulta");
@@ -1267,7 +1119,7 @@
                 <td><b>${os.numero_os}</b></td>
                 <td>${normalizarDataBR(os.data_inicial)}</td>
                 <td>${os.controladora}</td>
-                <td>${formatarTecnicoSeguro(os.tecnico)}</td>
+                <td>${os.tecnico}</td>
                 <td>${os.equipe}</td>
                 <td>${os.status_servico}</td>
                 <td style="display:flex; gap:5px; flex-wrap:wrap;">
@@ -1284,10 +1136,8 @@
         const os = cacheConsultaOS[idx];
         document.getElementById("modalNumOS").innerText = os.numero_os;
         document.getElementById("corpoModalOS").innerText = gerarMensagemWhatsApp(os, os.numero_os);
-        
         document.getElementById("btnModalWhatsApp").onclick = () => exportarWhatsAppConsulta(idx);
         document.getElementById("btnModalPDF").onclick = () => gerarPDFOrdemServico(idx);
-        
         document.getElementById("modalVisualizarOS").classList.remove("hidden");
     }
 
@@ -1308,154 +1158,191 @@
 
         const dtIni = normalizarDataBR(os.data_inicial);
         const dtFin = normalizarDataBR(os.data_final);
-        const filialAtiva = (sessao.perfil === "supervisor") ? document.getElementById("consFilial").value : sessao.filial;
 
-        const startY = desenharCabecalhoPDFEcomix(
-            doc,
-            `ORDEM DE SERVIÇO Nº SM ${os.numero_os || ""}`,
-            `Filial: ${filialAtiva}  |  Modelo: ${os.modelo_controlador || "-"}`
-        );
-
-        const brandFill = [0, 137, 123];
-        const subHeaderFill = [232, 245, 243];
-        const textDark = [30, 30, 30];
-        const borderSoft = [190, 210, 207];
+        const fillHeader = [217, 217, 217];
+        const textDark = [20, 20, 20];
+        const borderDark = [60, 60, 60];
 
         const tipoNorm = (os.tipo_servico || "").toLowerCase();
-        const isCorretivo = tipoNorm.includes("corretivo") ? "( X )" : "(   )";
-        const isPreventivo = tipoNorm.includes("preventivo") ? "( X )" : "(   )";
-        const isImplantacao = (tipoNorm.includes("implantação") || tipoNorm.includes("implantacao")) ? "( X )" : "(   )";
+        const isCorretivo = tipoNorm.includes("corretivo") ? "X" : "";
+        const isPreventivo = tipoNorm.includes("preventivo") ? "X" : "";
+        const isImplantacao = (tipoNorm.includes("implantação") || tipoNorm.includes("implantacao")) ? "X" : "";
 
         const statusCtrlNorm = (os.status_controladora || "").toLowerCase();
-        const isOperacional = statusCtrlNorm.includes("operacional") ? "( X )" : "(   )";
-        const isInoperante = statusCtrlNorm.includes("inoperante") ? "( X )" : "(   )";
+        const isOperacional = statusCtrlNorm.includes("operacional") ? "X" : "";
+        const isInoperante = statusCtrlNorm.includes("inoperante") ? "X" : "";
 
         const statusServNorm = (os.status_servico || "").toLowerCase();
-        const isConcluido = (statusServNorm.includes("concluído") || statusServNorm.includes("concluido")) ? "( X )" : "(   )";
-        const isPendente = statusServNorm.includes("pendente") ? "( X )" : "(   )";
+        const isConcluido = (statusServNorm.includes("concluído") || statusServNorm.includes("concluido")) ? "X" : "";
+        const isPendente = statusServNorm.includes("pendente") ? "X" : "";
 
         const modNorm = (os.modelo_controlador || "").toLowerCase();
-        const isCross = modNorm === "cross";
+        let lblCC1 = "TENSÃO 7,5VCC", valCC1 = os.tensao_75vcc || "";
+        let lblCC2 = "TENSÃO 12VCC", valCC2 = os.tensao_12vcc || "";
+        let lblCC3 = "TENSÃO 24VCC", valCC3 = os.tensao_24vcc || "";
 
-        const secTitle = (txt) => ({
+        if (modNorm === "dataprom") {
+            lblCC1 = "TENSÃO +5V"; valCC1 = os.tensao_mais5v || "";
+            lblCC2 = "TENSÃO -5V"; valCC2 = os.tensao_menos5v || "";
+            lblCC3 = "TENSÃO +12V"; valCC3 = os.tensao_mais12v || "";
+        } else if (modNorm === "tesc") {
+            lblCC1 = "CABO FLEX"; valCC1 = os.cabo_flex || "";
+            lblCC2 = ""; valCC2 = "";
+            lblCC3 = ""; valCC3 = "";
+        }
+
+        const cellTitle = (txt) => ({
             content: txt,
             colSpan: 12,
-            styles: { fillColor: brandFill, textColor: [255, 255, 255], fontStyle: "bold", halign: "left", cellPadding: 1.5 }
-        });
-
-        const lblCell = (txt, span) => ({
-            content: txt,
-            colSpan: span,
-            styles: { fillColor: subHeaderFill, textColor: [0, 77, 64], fontStyle: "bold" }
+            styles: { fillColor: fillHeader, textColor: textDark, fontStyle: "bold", halign: "center", cellPadding: 1.3 }
         });
 
         const body = [
-            [secTitle("1. IDENTIFICAÇÃO DA CONTROLADORA E TIPO DE SERVIÇO")],
-            [lblCell("CONTROLADORA", 3), { content: os.controladora || "", colSpan: 9 }],
             [
-                lblCell("TIPO DE SERVIÇO", 3),
-                { content: `${isCorretivo} CORRETIVO`, colSpan: 3, styles: { halign: "center", fontStyle: "bold" } },
-                { content: `${isPreventivo} PREVENTIVO`, colSpan: 3, styles: { halign: "center", fontStyle: "bold" } },
-                { content: `${isImplantacao} IMPLANTAÇÃO`, colSpan: 3, styles: { halign: "center", fontStyle: "bold" } }
+                { content: "", colSpan: 3, styles: { minCellHeight: 11 } },
+                { content: "ORDEM DE SERVIÇO", colSpan: 6, styles: { fontSize: 12, fontStyle: "bold", halign: "center", valign: "middle" } },
+                { content: "Nº SM", colSpan: 2, styles: { fillColor: fillHeader, fontStyle: "bold", halign: "center", valign: "middle" } },
+                { content: String(os.numero_os || ""), colSpan: 1, styles: { fontStyle: "bold", halign: "center", valign: "middle" } }
             ],
-            ...(os.codigos_servico ? [[lblCell("CÓDIGO DO SERVIÇO", 3), { content: os.codigos_servico, colSpan: 9 }]] : []),
-
-            [secTitle("2. PERÍODO DA ATIVIDADE")],
+            [cellTitle("CONTROLADORA")],
+            [{ content: os.controladora || "", colSpan: 12, styles: { cellPadding: 1.8 } }],
+            [cellTitle("TIPO DO SERVIÇO")],
             [
-                lblCell("DATA INÍCIO", 2), { content: dtIni, colSpan: 2, styles: { halign: "center" } },
-                lblCell("HORA INÍCIO", 2), { content: os.hora_inicial || "", colSpan: 1, styles: { halign: "center" } },
-                lblCell("DATA TÉRMINO", 2), { content: dtFin, colSpan: 2, styles: { halign: "center" } },
-                lblCell("HORA", 1), { content: os.hora_final || "", colSpan: 1, styles: { halign: "center" } }
+                { content: "CORRETIVO", colSpan: 3, styles: { fontStyle: "bold", halign: "right" } },
+                { content: isCorretivo, colSpan: 1, styles: { fontStyle: "bold", halign: "center" } },
+                { content: "PREVENTIVO", colSpan: 3, styles: { fontStyle: "bold", halign: "right" } },
+                { content: isPreventivo, colSpan: 1, styles: { fontStyle: "bold", halign: "center" } },
+                { content: "IMPLANTAÇÃO", colSpan: 3, styles: { fontStyle: "bold", halign: "right" } },
+                { content: isImplantacao, colSpan: 1, styles: { fontStyle: "bold", halign: "center" } }
             ],
-
-            [secTitle("3. DESCRIÇÃO DO SERVIÇO REALIZADO")],
-            [{ content: os.descricao_servico || "", colSpan: 12, styles: { minCellHeight: 10, cellPadding: 2 } }],
-
-            [secTitle("4. MANUTENÇÃO PREVENTIVA E MEDIÇÕES")],
+            [cellTitle("PERÍODO DA ATIVIDADE")],
             [
-                lblCell("TENSÃO (CA)", 3), { content: os.tensao_ca || "-", colSpan: 3 },
-                lblCell("ATERRAMENTO", 3), { content: os.aterramento || "-", colSpan: 3 }
-            ],
-            ...(isCross ? [[
-                lblCell("TENSÃO 7,5VCC", 2), { content: os.tensao_75vcc || "-", colSpan: 2 },
-                lblCell("TENSÃO 12VCC", 2), { content: os.tensao_12vcc || "-", colSpan: 2 },
-                lblCell("TENSÃO 24VCC", 2), { content: os.tensao_24vcc || "-", colSpan: 2 }
-            ]] : []),
-            ...(modNorm === "tesc" ? [[
-                lblCell("CABO FLEX", 3), { content: os.cabo_flex || "-", colSpan: 9 }
-            ]] : []),
-            [
-                lblCell("FUSÍVEIS", 2), { content: os.fusiveis || "-", colSpan: 2 },
-                lblCell("PADRONIZADA", 2), { content: os.padronizada || "-", colSpan: 2 },
-                lblCell("NOBREAK", 2), { content: os.nobreak || "-", colSpan: 2 }
-            ],
-
-            [secTitle("5. CONDIÇÕES GERAIS DOS COMPONENTES")],
-            [
-                lblCell("CABEAMENTO", 3), { content: os.cabeamento || "-", colSpan: 3 },
-                lblCell("INVÓLUCRO", 3), { content: os.involucro || "-", colSpan: 3 }
+                { content: "INÍCIO", colSpan: 5, styles: { fontStyle: "bold", halign: "center" } },
+                { content: "", colSpan: 1 },
+                { content: "TÉRMINO", colSpan: 6, styles: { fontStyle: "bold", halign: "center" } }
             ],
             [
-                lblCell("GABINETES", 3), { content: os.gabinetes || "-", colSpan: 3 },
-                lblCell("PLACAS CPU/POT.", 3), { content: os.placas_cpu_potencia || "-", colSpan: 3 }
+                { content: "DATA", colSpan: 1, styles: { fontStyle: "bold", halign: "right" } },
+                { content: dtIni, colSpan: 2, styles: { halign: "center" } },
+                { content: "HORA", colSpan: 1, styles: { fontStyle: "bold", halign: "right" } },
+                { content: os.hora_inicial || "", colSpan: 1, styles: { halign: "center" } },
+                { content: "", colSpan: 1 },
+                { content: "DATA", colSpan: 2, styles: { fontStyle: "bold", halign: "right" } },
+                { content: dtFin, colSpan: 2, styles: { halign: "center" } },
+                { content: "HORA", colSpan: 1, styles: { fontStyle: "bold", halign: "right" } },
+                { content: os.hora_final || "", colSpan: 1, styles: { halign: "center" } }
             ],
             [
-                lblCell("GRUPOS FOCAIS", 3), { content: os.grupos_focais || "-", colSpan: 3 },
-                lblCell("COLUNAS", 3), { content: os.colunas || "-", colSpan: 3 }
+                { content: "CÓDIGO DO SERVIÇO", colSpan: 3, styles: { fillColor: fillHeader, fontStyle: "bold", halign: "center" } },
+                { content: os.codigos_servico || "", colSpan: 9, styles: { halign: "left" } }
+            ],
+            [cellTitle("DESCRIÇÃO DO SERVIÇO REALIZADO")],
+            [{ content: os.descricao_servico || "", colSpan: 12, styles: { cellPadding: 2, minCellHeight: 11 } }],
+            [cellTitle("MANUTENÇÃO PREVENTIVA")],
+            [
+                { content: os.tensao_ca || "", colSpan: 2, styles: { halign: "left" } },
+                { content: "TENSÃO (CA)", colSpan: 3, styles: { fontStyle: "bold" } },
+                { content: "", colSpan: 1 },
+                { content: os.aterramento || "", colSpan: 2, styles: { halign: "left" } },
+                { content: "ATERRAMENTO", colSpan: 4, styles: { fontStyle: "bold" } }
             ],
             [
-                lblCell("BRAÇOS", 3), { content: os.bracos || "-", colSpan: 9 }
-            ],
-
-            [secTitle("6. STATUS PÓS-INTERVENÇÃO")],
-            [
-                lblCell("STATUS CONTROLADORA", 4),
-                { content: `${isOperacional} OPERACIONAL`, colSpan: 4, styles: { halign: "center", fontStyle: "bold" } },
-                { content: `${isInoperante} INOPERANTE`, colSpan: 4, styles: { halign: "center", fontStyle: "bold" } }
+                { content: valCC1, colSpan: 2, styles: { halign: "left" } },
+                { content: lblCC1, colSpan: 3, styles: { fontStyle: "bold" } },
+                { content: "", colSpan: 1 },
+                { content: os.fusiveis || "", colSpan: 2, styles: { halign: "left" } },
+                { content: "FUSÍVEIS", colSpan: 4, styles: { fontStyle: "bold" } }
             ],
             [
-                lblCell("STATUS DO SERVIÇO", 4),
-                { content: `${isConcluido} CONCLUÍDO`, colSpan: 4, styles: { halign: "center", fontStyle: "bold" } },
-                { content: `${isPendente} PENDENTE`, colSpan: 4, styles: { halign: "center", fontStyle: "bold" } }
-            ],
-            [lblCell("PENDÊNCIA", 3), { content: os.pendencia || "Nenhuma pendência registrada", colSpan: 9 }],
-
-            [secTitle("7. MATERIAL UTILIZADO E OBSERVAÇÕES")],
-            [lblCell("MATERIAL UTILIZADO", 3), { content: os.material_texto || "Nenhum material utilizado", colSpan: 9 }],
-            [lblCell("OBSERVAÇÃO", 3), { content: os.observacao || "", colSpan: 9, styles: { minCellHeight: 14, cellPadding: 2 } }],
-
-            [secTitle("8. IDENTIFICAÇÃO E VISTO")],
-            [
-                lblCell("EQUIPE", 2), { content: os.equipe || "", colSpan: 2, styles: { halign: "center", fontStyle: "bold" } },
-                lblCell("TÉCNICO RESPONSÁVEL", 4), { content: formatarTecnicoSeguro(os.tecnico), colSpan: 4 }
+                { content: valCC2, colSpan: 2, styles: { halign: "left" } },
+                { content: lblCC2, colSpan: 3, styles: { fontStyle: "bold" } },
+                { content: "", colSpan: 1 },
+                { content: os.padronizada || "", colSpan: 2, styles: { halign: "left" } },
+                { content: "PADRONIZADA", colSpan: 4, styles: { fontStyle: "bold" } }
             ],
             [
-                { content: "Assinatura do Técnico:\n\n_________________________________________", colSpan: 6, styles: { minCellHeight: 14, valign: "bottom" } },
-                { content: "Visto do Supervisor:\n\n_________________________________________", colSpan: 6, styles: { minCellHeight: 14, valign: "bottom" } }
+                { content: valCC3, colSpan: 2, styles: { halign: "left" } },
+                { content: lblCC3, colSpan: 3, styles: { fontStyle: "bold" } },
+                { content: "", colSpan: 1 },
+                { content: os.nobreak || "", colSpan: 2, styles: { halign: "left" } },
+                { content: "NOBREAK", colSpan: 4, styles: { fontStyle: "bold" } }
+            ],
+            [cellTitle("CABEAMENTO")],
+            [{ content: os.cabeamento || "", colSpan: 12 }],
+            [cellTitle("INVÓLUCRO")],
+            [{ content: os.involucro || "", colSpan: 12 }],
+            [cellTitle("GABINETES")],
+            [{ content: os.gabinetes || "", colSpan: 12 }],
+            [cellTitle("PLACAS DE CPU E POTÊNCIA")],
+            [{ content: os.placas_cpu_potencia || "", colSpan: 12 }],
+            [cellTitle("GRUPOS FOCAIS")],
+            [{ content: os.grupos_focais || "", colSpan: 12 }],
+            [cellTitle("COLUNAS")],
+            [{ content: os.colunas || "", colSpan: 12 }],
+            [cellTitle("BRAÇOS")],
+            [{ content: os.bracos || "", colSpan: 12 }],
+            [
+                { content: "STATUS DA CONTROLADORA", colSpan: 4, styles: { fontStyle: "bold" } },
+                { content: "OPERACIONAL", colSpan: 3, styles: { fontStyle: "bold", halign: "right" } },
+                { content: isOperacional, colSpan: 1, styles: { fontStyle: "bold", halign: "center" } },
+                { content: "INOPERANTE", colSpan: 3, styles: { fontStyle: "bold", halign: "right" } },
+                { content: isInoperante, colSpan: 1, styles: { fontStyle: "bold", halign: "center" } }
+            ],
+            [
+                { content: "STATUS DO SERVIÇO", colSpan: 4, styles: { fontStyle: "bold" } },
+                { content: "CONCLUÍDO", colSpan: 3, styles: { fontStyle: "bold", halign: "right" } },
+                { content: isConcluido, colSpan: 1, styles: { fontStyle: "bold", halign: "center" } },
+                { content: "PENDENTE", colSpan: 3, styles: { fontStyle: "bold", halign: "right" } },
+                { content: isPendente, colSpan: 1, styles: { fontStyle: "bold", halign: "center" } }
+            ],
+            [cellTitle("PENDÊNCIA")],
+            [{ content: os.pendencia || "", colSpan: 12, styles: { minCellHeight: 7 } }],
+            [cellTitle("MATERIAL UTILIZADO")],
+            [{ content: os.material_texto || "Nenhum material utilizado", colSpan: 12, styles: { minCellHeight: 7 } }],
+            [cellTitle("OBSERVAÇÃO")],
+            [{ content: os.observacao || "", colSpan: 12, styles: { cellPadding: 2, minCellHeight: 12 } }],
+            [cellTitle("IDENTIFICAÇÃO")],
+            [
+                { content: "EQUIPE", colSpan: 2, styles: { fontStyle: "bold" } },
+                { content: os.equipe || "", colSpan: 2, styles: { halign: "center" } },
+                { content: "TÉCNICO RESPONSÁVEL", colSpan: 4, styles: { fontStyle: "bold" } },
+                { content: os.tecnico || "", colSpan: 4 }
+            ],
+            [
+                { content: "SUPERVISOR", colSpan: 3, styles: { fontStyle: "bold" } },
+                { content: "", colSpan: 9 }
             ]
         ];
 
+        const imgLogo = document.getElementById("logoPrincipal");
+
         doc.autoTable({
-            startY: startY,
-            margin: { left: 14, right: 14, bottom: 10 },
+            startY: 8,
+            margin: { left: 10, right: 10, bottom: 8 },
             body: body,
             theme: "grid",
             styles: {
                 font: "helvetica",
                 fontSize: 8.5,
                 textColor: textDark,
-                lineColor: borderSoft,
+                lineColor: borderDark,
                 lineWidth: 0.25,
-                cellPadding: 1.6,
+                cellPadding: 1.4,
                 valign: "middle",
                 overflow: "linebreak"
+            },
+            didDrawCell: function(data) {
+                if (data.row.index === 0 && data.column.index === 0 && imgLogo) {
+                    try {
+                        doc.addImage(imgLogo, "PNG", data.cell.x + 2, data.cell.y + 1.2, 42, 8.5);
+                    } catch (e) {}
+                }
             }
         });
 
-        doc.save(`OS_${os.numero_os}_${filialAtiva}.pdf`);
+        doc.save(`OS_${os.numero_os}.pdf`);
     }
 
-    // --- ESTOQUE E SUB-ABAS ---
     document.getElementById("btnIrEstoque").addEventListener("click", () => {
         const boxFilial = document.getElementById("boxSeletorFilialEstoque");
         const selFilial = document.getElementById("estFilialSelect");
@@ -1484,31 +1371,10 @@
         carregarDadosEstoque();
     });
 
-    document.getElementById("estFilialSelect").addEventListener("change", () => {
-        carregarDadosEstoque();
-        if (!document.getElementById("subTelaTransferencia").classList.contains("hidden")) {
-            atualizarCamposTransferencia();
-            carregarPedidosTransferencia();
-        }
-    });
+    document.getElementById("estFilialSelect").addEventListener("change", carregarDadosEstoque);
 
     function getFilialEstoqueAtiva() {
         return (sessao.perfil === "supervisor") ? document.getElementById("estFilialSelect").value : sessao.filial;
-    }
-
-    function atualizarCamposTransferencia() {
-        const filialLogadaAtiva = getFilialEstoqueAtiva();
-        document.getElementById("transDestinoFixo").value = filialLogadaAtiva;
-
-        const selOrigem = document.getElementById("transOrigem");
-        const opcoesFiliais = ["Niterói", "Rio das Ostras", "Arraial do Cabo"].filter(f => f !== filialLogadaAtiva);
-        selOrigem.innerHTML = "";
-        opcoesFiliais.forEach(f => {
-            const opt = document.createElement("option");
-            opt.value = f;
-            opt.innerText = f;
-            selOrigem.appendChild(opt);
-        });
     }
 
     function ativarAbaEstoque(aba) {
@@ -1527,7 +1393,6 @@
         } else if (aba === "trans") {
             document.getElementById("subTelaTransferencia").classList.remove("hidden");
             document.getElementById("tabBtnTransferencia").classList.replace("btn-secondary", "btn-primary");
-            atualizarCamposTransferencia();
             carregarPedidosTransferencia();
         }
     }
@@ -1536,15 +1401,18 @@
     document.getElementById("tabBtnEntradaNF").addEventListener("click", () => ativarAbaEstoque("nf"));
     document.getElementById("tabBtnTransferencia").addEventListener("click", () => ativarAbaEstoque("trans"));
 
+    function formatarDataISOparaBR(iso) {
+        if (!iso || iso === "-") return "-";
+        return normalizarDataBR(iso);
+    }
+
     function carregarDadosEstoque() {
         const filial = getFilialEstoqueAtiva();
-        const tbody = document.querySelector("#tabelaEstoque tbody");
-        tbody.innerHTML = '<tr><td colspan="6" style="text-align:center;">Carregando estoque...</td></tr>';
-
         fetch(`${URL_APPS_SCRIPT}?action=getEstoque&filial=${encodeURIComponent(filial)}`)
             .then(r => r.json())
             .then(res => {
                 cacheEstoqueAtual = res.estoque || [];
+                const tbody = document.querySelector("#tabelaEstoque tbody");
                 tbody.innerHTML = "";
 
                 if (cacheEstoqueAtual.length === 0) {
@@ -1565,6 +1433,7 @@
                 }
 
                 montarListasMateriaisEstoque();
+                atualizarComboMateriaisRelatorio();
             });
     }
 
@@ -1572,7 +1441,6 @@
         const lista = cacheEstoqueAtual.map(i => i.material);
         if (!lista.some(m => m.toLowerCase().includes("fita isolante"))) lista.push("Fita Isolante");
         if (!lista.some(m => m.toLowerCase().includes("auto fus"))) lista.push("Fita de Auto Fusão");
-        if (!lista.some(m => m.toLowerCase().includes("luva"))) lista.push("Luva");
 
         const gridNF = document.getElementById("gridMateriaisNF");
         const gridTrans = document.getElementById("gridMateriaisTrans");
@@ -1584,14 +1452,14 @@
                 <div class="checkbox-item">
                     <input type="checkbox" class="chk-nf" data-mat="${mat}" id="nf_${i}">
                     <label for="nf_${i}" style="margin:0; font-size:12px; flex:1;">${mat}</label>
-                    <input type="number" step="any" class="qtd-nf" min="0" placeholder="Qtd" style="width:70px; padding:4px; margin:0;">
+                    <input type="number" class="qtd-nf" min="1" placeholder="Qtd" style="width:70px; padding:4px; margin:0;">
                 </div>
             `;
             gridTrans.innerHTML += `
                 <div class="checkbox-item">
                     <input type="checkbox" class="chk-tr" data-mat="${mat}" id="tr_${i}">
                     <label for="tr_${i}" style="margin:0; font-size:12px; flex:1;">${mat}</label>
-                    <input type="number" step="any" class="qtd-tr" min="0" placeholder="Qtd" style="width:70px; padding:4px; margin:0;">
+                    <input type="number" class="qtd-tr" min="1" placeholder="Qtd" style="width:70px; padding:4px; margin:0;">
                 </div>
             `;
         });
@@ -1642,11 +1510,11 @@
     });
 
     document.getElementById("btnEnviarPedidoTrans").addEventListener("click", function() {
-        const origem = document.getElementById("transOrigem").value;
-        const destino = getFilialEstoqueAtiva();
+        const origem = getFilialEstoqueAtiva();
+        const destino = document.getElementById("transDestino").value;
         const dataPedISO = document.getElementById("transData").value;
 
-        if (origem === destino) return alert("A filial de origem deve ser diferente da filial de destino.");
+        if (origem === destino) return alert("A filial de destino deve ser diferente da filial atual.");
         if (!dataPedISO) return alert("Informe a data do pedido.");
 
         const p = dataPedISO.split("-");
@@ -1662,7 +1530,7 @@
             }
         });
 
-        if (itens.length === 0) return alert("Selecione ao menos um material para solicitar transferência.");
+        if (itens.length === 0) return alert("Selecione ao menos um material para transferir.");
 
         this.disabled = true;
         fetch(URL_APPS_SCRIPT, {
@@ -1680,7 +1548,7 @@
         .then(r => r.json())
         .then(() => {
             this.disabled = false;
-            alert(`Solicitação de transferência enviada! Origem: ${origem} ➔ Destino: ${destino}`);
+            alert("Pedido de transferência enviado com sucesso!");
             document.getElementById("transData").value = "";
             carregarPedidosTransferencia();
         });
@@ -1708,7 +1576,7 @@
                     let itensHtml = p.itens.map((it, iIdx) => `
                         <div style="display:flex; align-items:center; gap:8px; margin:4px 0;">
                             <span style="flex:1; font-size:13px;">${it.material}</span>
-                            <input type="number" step="any" id="edit_tr_${idx}_${iIdx}" value="${it.quantidade}" ${p.status !== "Pendente" ? "disabled" : ""} style="width:75px; padding:4px; margin:0; font-size:12px;">
+                            <input type="number" id="edit_tr_${idx}_${iIdx}" value="${it.quantidade}" ${p.status !== "Pendente" ? "disabled" : ""} style="width:75px; padding:4px; margin:0; font-size:12px;">
                         </div>
                     `).join("");
 
@@ -1716,14 +1584,14 @@
                     if (p.status === "Pendente") {
                         actionsHtml = `
                             <div class="grid-2" style="margin-top:10px; gap:8px;">
-                                <button type="button" class="btn-primary" style="font-size:13px; padding:8px;" onclick='responderTransferencia(${JSON.stringify(p)}, ${idx}, "Confirmado")'>✅ Confirmar Envio</button>
+                                <button type="button" class="btn-primary" style="font-size:13px; padding:8px;" onclick='responderTransferencia(${JSON.stringify(p)}, ${idx}, "Confirmado")'>✅ Confirmar</button>
                                 <button type="button" class="btn-pdf" style="font-size:13px; padding:8px;" onclick='responderTransferencia(${JSON.stringify(p)}, ${idx}, "Cancelado")'>❌ Cancelar</button>
                             </div>`;
                     }
 
                     div.innerHTML = `
                         <div style="font-size:14px; margin-bottom:5px;"><b>Pedido:</b> ${p.id_pedido} | <b>Data:</b> ${formatarDataISOparaBR(p.data_pedido)}</div>
-                        <div style="font-size:13px; margin-bottom:5px;"><b>Origem (Envia):</b> ${p.origem} ➔ <b>Destino (Recebe):</b> ${p.destino}</div>
+                        <div style="font-size:13px; margin-bottom:5px;"><b>Origem:</b> ${p.origem} ➔ <b>Destino:</b> ${p.destino}</div>
                         <div style="font-size:13px; margin-bottom:5px;"><b>Status:</b> <span style="font-weight:bold; color:${p.status === 'Confirmado' ? 'green' : (p.status === 'Cancelado' ? 'red' : 'orange')}">${p.status}</span></div>
                         <div style="margin-top:8px; border-top:1px solid #eee; padding-top:5px;">${itensHtml}</div>
                         ${actionsHtml}
@@ -1742,7 +1610,7 @@
             };
         });
 
-        if (novoStatus === "Confirmado" && !confirm(`Confirmar envio de ${pedido.origem} para ${pedido.destino}? O material sairá de ${pedido.origem} e entrará em ${pedido.destino}.`)) return;
+        if (novoStatus === "Confirmado" && !confirm("Deseja confirmar o recebimento/envio desta transferência? O estoque será atualizado.")) return;
         if (novoStatus === "Cancelado" && !confirm("Deseja cancelar este pedido de transferência?")) return;
 
         fetch(URL_APPS_SCRIPT, {
@@ -1776,11 +1644,20 @@
         const doc = new jsPDF();
         const filial = getFilialEstoqueAtiva();
 
-        const startY = desenharCabecalhoPDFEcomix(
-            doc,
-            "RELATÓRIO DE ESTOQUE ATUAL",
-            `Filial: ${filial}`
-        );
+        const agora = new Date();
+        const pad = n => String(n).padStart(2, "0");
+        const dataRel = `${pad(agora.getDate())}/${pad(agora.getMonth() + 1)}/${agora.getFullYear()} ${pad(agora.getHours())}:${pad(agora.getMinutes())}`;
+
+        doc.setFontSize(14);
+        doc.setTextColor(0, 105, 92);
+        doc.setFont("helvetica", "bold");
+        doc.text("Ecomix Gestão e Planejamento", 14, 15);
+        
+        doc.setFontSize(11);
+        doc.setTextColor(30, 30, 30);
+        doc.setFont("helvetica", "normal");
+        doc.text(`Relatório de Estoque Atual - Filial: ${filial} (Gerado em: ${dataRel})`, 14, 21);
+        doc.line(14, 25, 196, 25);
 
         const corpo = cacheEstoqueAtual.map(i => [
             i.material,
@@ -1791,7 +1668,7 @@
         ]);
 
         doc.autoTable({
-            startY: startY,
+            startY: 30,
             head: [["Material", "Últ. Entrada", "Qtd", "Últ. Uso O.S", "Estoque Atual"]],
             body: corpo,
             theme: "grid",
@@ -1807,15 +1684,12 @@
             alternateRowStyles: { fillColor: [245, 252, 251] }
         });
 
-        doc.save(`Estoque_${filial}.pdf`);
+        doc.save(`Estoque_${filial}_${dataRel.replace(/[\/:\s]/g, "-")}.pdf`);
     });
 
-    // =========================================================================
-    // MENU DE RELATÓRIOS GERENCIAIS (EXCLUSIVO PARA SUPERVISORES)
-    // =========================================================================
     document.getElementById("btnIrRelatorios").addEventListener("click", () => {
         if (sessao.perfil !== "supervisor") {
-            return alert("Acesso restrito aos Supervisores.");
+            return alert("Acesso restrito a supervisores.");
         }
 
         const selFilial = document.getElementById("relFilial");
@@ -1829,7 +1703,7 @@
         });
 
         const selTec = document.getElementById("relTecnico");
-        selTec.innerHTML = '<option value="">Todos os Técnicos</option>';
+        selTec.innerHTML = '<option value="">Todos</option>';
         sessao.tecnicos.forEach(t => {
             const opt = document.createElement("option");
             opt.value = t;
@@ -1837,663 +1711,207 @@
             selTec.appendChild(opt);
         });
 
-        carregarMateriaisFiltroRelatorio(selFilial.value);
-        atualizarFiltrosVisiveisRelatorio();
-        document.getElementById("areaResultadoRelatorio").innerHTML = "";
-        document.getElementById("btnExportarRelatorioPDF").classList.add("hidden");
+        atualizarComboMateriaisRelatorio();
+        atualizarCamposFiltroRelatorio();
         abrirTela("telaRelatorios");
     });
 
+    document.getElementById("relTipo").addEventListener("change", atualizarCamposFiltroRelatorio);
+
     document.getElementById("relFilial").addEventListener("change", function() {
-        carregarMateriaisFiltroRelatorio(this.value);
+        carregarDadosIniciaisDaFilial(this.value);
     });
 
-    function carregarMateriaisFiltroRelatorio(filial) {
-        fetch(`${URL_APPS_SCRIPT}?action=getDadosIniciais&filial=${encodeURIComponent(filial)}`)
-            .then(r => r.json())
-            .then(data => {
-                const selMat = document.getElementById("relMaterial");
-                selMat.innerHTML = '<option value="">Todos os Materiais</option>';
-                (data.materiais || []).forEach(m => {
-                    const opt = document.createElement("option");
-                    opt.value = m;
-                    opt.innerText = m;
-                    selMat.appendChild(opt);
-                });
-            });
-    }
-
-    document.getElementById("relTipo").addEventListener("change", atualizarFiltrosVisiveisRelatorio);
-
-    function atualizarFiltrosVisiveisRelatorio() {
+    function atualizarCamposFiltroRelatorio() {
         const tipo = document.getElementById("relTipo").value;
-        const boxIni = document.getElementById("boxRelDataIni");
-        const boxFim = document.getElementById("boxRelDataFim");
         const boxTec = document.getElementById("boxRelTecnico");
         const boxMat = document.getElementById("boxRelMaterial");
 
-        boxIni.classList.remove("hidden");
-        boxFim.classList.remove("hidden");
-        boxTec.classList.add("hidden");
-        boxMat.classList.add("hidden");
-
-        if (tipo === "estoque_filial") {
-            boxIni.classList.add("hidden");
-            boxFim.classList.add("hidden");
-        } else if (tipo === "uso_material_tecnico") {
+        if (tipo === "uso_material_tecnico") {
             boxTec.classList.remove("hidden");
-        } else if (tipo === "entrada_materiais") {
+        } else {
+            boxTec.classList.add("hidden");
+        }
+
+        if (tipo === "entrada_materiais") {
             boxMat.classList.remove("hidden");
+        } else {
+            boxMat.classList.add("hidden");
         }
     }
 
-    function montarListaConsolidadaUsoTecnico(registros, tecnicoSelecionado) {
-        const agregados = new Map();
+    function atualizarComboMateriaisRelatorio() {
+        const selMat = document.getElementById("relMaterial");
+        if (!selMat) return;
+        const base = (cacheEstoqueAtual && cacheEstoqueAtual.length > 0)
+            ? cacheEstoqueAtual.map(x => x.material)
+            : (dadosIniciaisFilial.materiais || []);
 
-        (registros || []).forEach(r => {
-            const nome = String(r.material || "").trim();
-            if (!nome) return;
-            const chave = normalizarChaveMaterial(nome);
-            const qtdNum = extrairNumeroQuantidade(r.quantidade);
-
-            if (!agregados.has(chave)) {
-                agregados.set(chave, {
-                    material: nome.toUpperCase(),
-                    quantidade: qtdNum === "" ? "" : Number(qtdNum),
-                    tecnico: formatarTecnicoSeguro(r.tecnico || tecnicoSelecionado),
-                    osRefs: r.numero_os ? [String(r.numero_os)] : [],
-                    datas: r.data ? [normalizarDataBR(r.data)] : [],
-                    controladoras: r.controladora ? [String(r.controladora)] : []
-                });
-            } else {
-                const atual = agregados.get(chave);
-                if (qtdNum !== "") {
-                    atual.quantidade = (atual.quantidade === "" ? 0 : Number(atual.quantidade)) + Number(qtdNum);
-                }
-                if (r.numero_os && atual.osRefs.indexOf(String(r.numero_os)) === -1) atual.osRefs.push(String(r.numero_os));
-                if (r.data && atual.datas.indexOf(normalizarDataBR(r.data)) === -1) atual.datas.push(normalizarDataBR(r.data));
-                if (r.controladora && atual.controladoras.indexOf(String(r.controladora)) === -1) atual.controladoras.push(String(r.controladora));
-            }
+        const unicos = [...new Set(base.filter(Boolean))];
+        selMat.innerHTML = '<option value="">Todos</option>';
+        unicos.forEach(m => {
+            const opt = document.createElement("option");
+            opt.value = m;
+            opt.innerText = m;
+            selMat.appendChild(opt);
         });
-
-        const obrigatorios = [
-            { chave: "fita isolante", label: "FITA ISOLANTE" },
-            { chave: "fita de auto fusao", label: "FITA DE AUTO FUSÃO" },
-            { chave: "luva", label: "LUVA" }
-        ];
-
-        obrigatorios.forEach(itemObr => {
-            const jaExiste = Array.from(agregados.keys()).some(k => {
-                if (itemObr.chave === "luva") return k === "luva" || k === "luvas" || k.includes("luva");
-                if (itemObr.chave === "fita de auto fusao") return k.includes("auto fus");
-                return k.includes(itemObr.chave);
-            });
-
-            if (!jaExiste) {
-                agregados.set(itemObr.chave, {
-                    material: itemObr.label,
-                    quantidade: "",
-                    tecnico: formatarTecnicoSeguro(tecnicoSelecionado),
-                    osRefs: [],
-                    datas: [],
-                    controladoras: [],
-                    obrigatorio: true
-                });
-            }
-        });
-
-        return Array.from(agregados.values());
     }
 
-    document.getElementById("btnGerarRelatorio").addEventListener("click", () => {
+    document.getElementById("btnGerarRelatorio").addEventListener("click", function() {
+        const btn = this;
         const tipo = document.getElementById("relTipo").value;
         const filial = document.getElementById("relFilial").value;
-        const dataInicio = document.getElementById("relDataInicio").value;
-        const dataFim = document.getElementById("relDataFim").value;
+        const dtIniISO = document.getElementById("relDataInicio").value;
+        const dtFimISO = document.getElementById("relDataFim").value;
         const tecnico = document.getElementById("relTecnico").value;
         const material = document.getElementById("relMaterial").value;
 
-        const btn = document.getElementById("btnGerarRelatorio");
-        const area = document.getElementById("areaResultadoRelatorio");
-        const btnPDF = document.getElementById("btnExportarRelatorioPDF");
+        const dataInicioBR = dtIniISO ? converterISOparaBR(dtIniISO) : "";
+        const dataFimBR = dtFimISO ? converterISOparaBR(dtFimISO) : "";
 
         btn.disabled = true;
-        btn.innerText = "Gerando relatório...";
-        btnPDF.classList.add("hidden");
-        area.innerHTML = "<p style='text-align:center; padding:15px;'>Consultando dados da planilha...</p>";
+        btn.innerText = "Gerando...";
 
-        if (tipo === "estoque_filial") {
-            fetch(`${URL_APPS_SCRIPT}?action=getEstoque&filial=${encodeURIComponent(filial)}`)
-                .then(r => r.json())
-                .then(res => {
-                    btn.disabled = false;
-                    btn.innerText = "📊 Gerar Relatório";
-                    cacheRelatorioAtual = { tipo, filial, dados: res.estoque || [] };
-                    renderizarRelatorioNaTela(cacheRelatorioAtual);
-                    btnPDF.classList.remove("hidden");
-                });
-            return;
-        }
-
-        const url = `${URL_APPS_SCRIPT}?action=getDadosRelatorio&tipo=${encodeURIComponent(tipo)}&filial=${encodeURIComponent(filial)}&dataInicio=${encodeURIComponent(dataInicio)}&dataFim=${encodeURIComponent(dataFim)}&tecnico=${encodeURIComponent(tecnico)}&material=${encodeURIComponent(material)}`;
+        const url = `${URL_APPS_SCRIPT}?action=getDadosRelatorio&tipo=${encodeURIComponent(tipo)}&filial=${encodeURIComponent(filial)}&dataInicio=${encodeURIComponent(dataInicioBR)}&dataFim=${encodeURIComponent(dataFimBR)}&tecnico=${encodeURIComponent(tecnico)}&material=${encodeURIComponent(material)}`;
 
         fetch(url)
             .then(r => r.json())
             .then(res => {
                 btn.disabled = false;
-                btn.innerText = "📊 Gerar Relatório";
+                btn.innerText = "📈 Gerar Relatório";
+
                 if (res.result !== "success") {
-                    area.innerHTML = `<p style="color:red;">Erro: ${res.error}</p>`;
+                    alert("Erro ao gerar relatório: " + (res.error || "Erro desconhecido"));
                     return;
                 }
 
-                const dadosPreparados = { ...res };
-                if (tipo === "uso_material_tecnico") {
-                    dadosPreparados.itensEditaveis = montarListaConsolidadaUsoTecnico(res.registros || [], tecnico);
-                    dadosPreparados.confirmadoEstoque = false;
-                }
-
-                cacheRelatorioAtual = {
-                    tipo,
-                    filial,
-                    dataInicioISO: dataInicio,
-                    dataFimISO: dataFim,
-                    dataInicio: dataInicio ? formatarDataISOparaBR(dataInicio) : "Início",
-                    dataFim: dataFim ? formatarDataISOparaBR(dataFim) : "Atual",
-                    tecnico,
-                    material,
-                    dados: dadosPreparados
-                };
-                renderizarRelatorioNaTela(cacheRelatorioAtual);
-                btnPDF.classList.remove("hidden");
+                renderizarRelatorioNaTela(tipo, filial, dataInicioBR, dataFimBR, res);
             })
             .catch(err => {
                 btn.disabled = false;
-                btn.innerText = "📊 Gerar Relatório";
-                area.innerHTML = "<p style='color:red;'>Erro de conexão ao gerar relatório.</p>";
+                btn.innerText = "📈 Gerar Relatório";
+                console.error(err);
+                alert("Erro de conexão ao gerar relatório.");
             });
     });
 
-    function lerItensEditadosUsoTecnico() {
-        if (!cacheRelatorioAtual || !Array.isArray(cacheRelatorioAtual.dados.itensEditaveis)) return [];
-        return cacheRelatorioAtual.dados.itensEditaveis.map((item, idx) => {
-            const inp = document.getElementById(`qtd_uso_tec_${idx}`);
-            const rawVal = inp ? inp.value.trim() : String(item.quantidade || "");
-            const numQtd = rawVal === "" ? 0 : Number(rawVal.replace(",", "."));
-            return {
-                ...item,
-                quantidade: isNaN(numQtd) ? 0 : numQtd
-            };
-        });
-    }
+    function renderizarRelatorioNaTela(tipo, filial, dtIni, dtFim, res) {
+        const thead = document.querySelector("#tabelaRelatorio thead");
+        const tbody = document.querySelector("#tabelaRelatorio tbody");
+        const resumoBox = document.getElementById("resumoRelatorio");
 
-    function confirmarUsoMaterialEAbaterEstoque() {
-        if (!cacheRelatorioAtual || cacheRelatorioAtual.tipo !== "uso_material_tecnico") return;
+        let headers = [];
+        let rows = [];
+        let resumoTexto = "";
 
-        const itensAtualizados = lerItensEditadosUsoTecnico();
-        cacheRelatorioAtual.dados.itensEditaveis = itensAtualizados;
+        const periodoTxt = (dtIni || dtFim) ? `${dtIni || "Início"} até ${dtFim || "Atual"}` : "Todo o período";
 
-        const itensParaAbater = itensAtualizados
-            .filter(it => Number(it.quantidade) > 0)
-            .map(it => ({
-                material: it.material,
-                quantidade: Number(it.quantidade)
-            }));
+        if (tipo === "os_periodo") {
+            headers = ["O.S", "Data Inicial", "Data Final", "Controladora", "Tipo", "Status", "Equipe", "Técnico"];
+            const lista = res.lista || [];
+            rows = lista.map(x => [x.numero_os, normalizarDataBR(x.data_inicial), normalizarDataBR(x.data_final), x.controladora, x.tipo_servico, x.status_servico, x.equipe, x.tecnico]);
+            resumoTexto = `<b>Filial:</b> ${filial} | <b>Período:</b> ${periodoTxt} | <b>Total de O.S:</b> ${rows.length}`;
+        } else if (tipo === "atividade_equipe") {
+            const contagem = res.contagemEquipes || {};
+            headers = ["Equipe", "Quantidade de O.S"];
+            rows = Object.keys(contagem).map(eq => [`Equipe ${eq}`, String(contagem[eq])]);
+            const totalGeral = rows.reduce((acc, r) => acc + (Number(r[1]) || 0), 0);
+            resumoTexto = `<b>Filial:</b> ${filial} | <b>Período:</b> ${periodoTxt} | <b>Total Geral de O.S:</b> ${totalGeral}`;
+        } else if (tipo === "uso_materiais" || tipo === "uso_material_tecnico") {
+            headers = ["O.S", "Data", "Controladora", "Técnico", "Material", "Quantidade"];
+            const regs = res.registros || [];
+            rows = regs.map(x => [x.numero_os, normalizarDataBR(x.data), x.controladora, x.tecnico, x.material, String(x.quantidade)]);
+            const totalQtd = regs.reduce((acc, x) => acc + (Number(x.quantidade) || 0), 0);
+            resumoTexto = `<b>Filial:</b> ${filial} | <b>Período:</b> ${periodoTxt} | <b>Registros:</b> ${rows.length} | <b>Soma Quantidades:</b> ${totalQtd}`;
+        } else if (tipo === "notas_entrada") {
+            headers = ["Data Entrada", "Nº NF", "Materiais / Quantidades"];
+            const notas = res.notas || [];
+            rows = notas.map(x => [normalizarDataBR(x.data), x.nf, x.resumo_texto]);
+            resumoTexto = `<b>Filial:</b> ${filial} | <b>Período:</b> ${periodoTxt} | <b>Notas Encontradas:</b> ${rows.length}`;
+        } else if (tipo === "entrada_materiais") {
+            headers = ["Data Entrada", "Nº NF", "Material", "Quantidade"];
+            const ents = res.entradasMaterial || [];
+            rows = ents.map(x => [normalizarDataBR(x.data), x.nf, x.material, String(x.quantidade)]);
+            const somaEnt = ents.reduce((acc, x) => acc + (Number(x.quantidade) || 0), 0);
+            let ultTxt = "";
+            if (res.ultimaEntrada) {
+                ultTxt = ` | <b>Última Entrada:</b> ${normalizarDataBR(res.ultimaEntrada.data)} (${res.ultimaEntrada.quantidade} — NF/Ref: ${res.ultimaEntrada.nf || "-"})`;
+            }
+            resumoTexto = `<b>Filial:</b> ${filial} | <b>Período:</b> ${periodoTxt} | <b>Total Entrada:</b> ${somaEnt}${ultTxt}`;
+        } else if (tipo === "transferencias_periodo") {
+            headers = ["Data Pedido", "Data Envio", "Origem", "Destino", "Status", "Materiais"];
+            const lista = res.lista || [];
+            rows = lista.map(x => [normalizarDataBR(x.data_pedido), normalizarDataBR(x.data_envio), x.origem, x.destino, x.status, x.materiais_texto]);
+            resumoTexto = `<b>Filial:</b> ${filial} | <b>Período:</b> ${periodoTxt} | <b>Transferências:</b> ${rows.length}`;
+        }
 
-        if (itensParaAbater.length === 0) {
-            alert("Digite a quantidade utilizada (maior que zero) em pelo menos um material antes de confirmar.");
+        cacheRelatorioAtual = { tipo, filial, periodoTxt, headers, rows, resumoTexto };
+
+        resumoBox.innerHTML = resumoTexto || "Relatório gerado.";
+        resumoBox.classList.remove("hidden");
+
+        thead.innerHTML = `<tr>${headers.map(h => `<th>${h}</th>`).join("")}</tr>`;
+        tbody.innerHTML = "";
+
+        if (rows.length === 0) {
+            tbody.innerHTML = `<tr><td colspan="${headers.length}" style="text-align:center;">Nenhum registro encontrado para os filtros selecionados.</td></tr>`;
             return;
         }
 
-        const btnConfirmar = document.getElementById("btnConfirmarUsoTecnicoEstoque");
-        if (btnConfirmar) {
-            btnConfirmar.disabled = true;
-            btnConfirmar.innerText = "Confirmando e abatendo do estoque...";
-        }
-
-        fetch(URL_APPS_SCRIPT, {
-            method: "POST",
-            headers: { "Content-Type": "text/plain;charset=utf-8" },
-            body: JSON.stringify({
-                action: "confirmarUsoMaterialTecnico",
-                filial: cacheRelatorioAtual.filial,
-                tecnico: cacheRelatorioAtual.tecnico || sessao.usuario,
-                data_referencia: cacheRelatorioAtual.dataFimISO || cacheRelatorioAtual.dataInicioISO || "",
-                usuario: sessao.usuario,
-                itens: itensParaAbater
-            })
-        })
-        .then(r => r.json())
-        .then(res => {
-            if (btnConfirmar) {
-                btnConfirmar.disabled = false;
-                btnConfirmar.innerText = "✅ Confirmar Uso e Abater do Estoque";
-            }
-            if (res.result === "success") {
-                cacheRelatorioAtual.dados.confirmadoEstoque = true;
-                alert(`Uso confirmado e abatido do estoque da filial ${cacheRelatorioAtual.filial}! Agora você já pode emitir o PDF.`);
-                renderizarRelatorioNaTela(cacheRelatorioAtual);
-                document.getElementById("btnExportarRelatorioPDF").classList.remove("hidden");
-            } else {
-                alert("Erro ao abater estoque: " + (res.error || "Tente novamente."));
-            }
-        })
-        .catch(() => {
-            if (btnConfirmar) {
-                btnConfirmar.disabled = false;
-                btnConfirmar.innerText = "✅ Confirmar Uso e Abater do Estoque";
-            }
-            alert("Erro de comunicação ao confirmar o uso de material.");
+        rows.forEach(r => {
+            const tr = document.createElement("tr");
+            tr.innerHTML = r.map(c => `<td>${c !== undefined && c !== null ? c : ""}</td>`).join("");
+            tbody.appendChild(tr);
         });
     }
 
-    function renderizarRelatorioNaTela(rel) {
-        const area = document.getElementById("areaResultadoRelatorio");
-        const { tipo, filial, dataInicio, dataFim, tecnico, material, dados } = rel;
-
-        if (tipo === "os_periodo") {
-            const lista = dados.lista || [];
-            let rows = lista.map(o => `
-                <tr>
-                    <td><b>${o.numero_os}</b></td>
-                    <td>${normalizarDataBR(o.data_inicial)}</td>
-                    <td>${o.controladora}</td>
-                    <td>${o.tipo_servico}</td>
-                    <td>${o.equipe}</td>
-                    <td>${formatarTecnicoSeguro(o.tecnico)}</td>
-                    <td>${o.status_servico}</td>
-                </tr>
-            `).join("");
-            if (!rows) rows = `<tr><td colspan="7" style="text-align:center;">Nenhuma O.S. encontrada no período.</td></tr>`;
-
-            area.innerHTML = `
-                <div class="card-destaque"><b>Filial:</b> ${filial} | <b>Período:</b> ${dataInicio} a ${dataFim} | <b>Total de O.S.:</b> ${lista.length}</div>
-                <div style="overflow-x:auto;">
-                    <table>
-                        <thead><tr><th>O.S</th><th>Data</th><th>Controladora</th><th>Tipo</th><th>Equipe</th><th>Técnico</th><th>Status</th></tr></thead>
-                        <tbody>${rows}</tbody>
-                    </table>
-                </div>
-            `;
+    document.getElementById("btnExportarPDFRelatorio").addEventListener("click", () => {
+        if (!cacheRelatorioAtual.headers || cacheRelatorioAtual.headers.length === 0) {
+            return alert("Gere um relatório primeiro antes de exportar em PDF.");
         }
-
-        else if (tipo === "uso_materiais") {
-            const registros = dados.registros || [];
-            let rows = registros.map(r => `
-                <tr>
-                    <td><b>${r.numero_os}</b></td>
-                    <td>${normalizarDataBR(r.data)}</td>
-                    <td>${r.controladora || "-"}</td>
-                    <td>${r.material}</td>
-                    <td><b>${r.quantidade}</b></td>
-                    <td>${formatarTecnicoSeguro(r.tecnico)}</td>
-                </tr>
-            `).join("");
-            if (!rows) rows = `<tr><td colspan="6" style="text-align:center;">Nenhum uso de material encontrado no período.</td></tr>`;
-
-            area.innerHTML = `
-                <div class="card-destaque"><b>Filial:</b> ${filial} | <b>Período:</b> ${dataInicio} a ${dataFim} | <b>Total de Lançamentos:</b> ${registros.length}</div>
-                <div style="overflow-x:auto;">
-                    <table>
-                        <thead><tr><th>Nº O.S</th><th>Data</th><th>Controladora</th><th>Material</th><th>Qtd</th><th>Técnico</th></tr></thead>
-                        <tbody>${rows}</tbody>
-                    </table>
-                </div>
-            `;
-        }
-
-        else if (tipo === "uso_material_tecnico") {
-            const itens = dados.itensEditaveis || [];
-            let rows = itens.map((r, idx) => {
-                const refOS = (r.osRefs && r.osRefs.length) ? r.osRefs.join(", ") : "-";
-                const refData = (r.datas && r.datas.length) ? r.datas.join(", ") : (dataFim !== "Atual" ? dataFim : "-");
-                const valInput = (r.quantidade === "" || r.quantidade === undefined || r.quantidade === null) ? "" : r.quantidade;
-
-                return `
-                    <tr>
-                        <td><b>${refOS}</b></td>
-                        <td>${refData}</td>
-                        <td>${formatarTecnicoSeguro(r.tecnico || tecnico)}</td>
-                        <td><b>${r.material}</b></td>
-                        <td>
-                            <input type="number" step="any" min="0" id="qtd_uso_tec_${idx}" class="qtd-mensal-input" value="${valInput}" placeholder="Qtd">
-                        </td>
-                    </tr>
-                `;
-            }).join("");
-
-            area.innerHTML = `
-                <div class="card-destaque">
-                    <b>Filial:</b> ${filial} | <b>Técnico:</b> ${tecnico || "Todos"} | <b>Período:</b> ${dataInicio} a ${dataFim}<br>
-                    <small>Preencha ou ajuste a quantidade utilizada no mês ao lado de cada material (incluindo Fita Isolante, Fita de Auto Fusão e Luva) e clique em <b>Confirmar Uso e Abater do Estoque</b> para baixar na planilha e emitir o PDF com assinatura.</small>
-                </div>
-                <div style="overflow-x:auto;">
-                    <table>
-                        <thead>
-                            <tr>
-                                <th>O.S Ref.</th>
-                                <th>Data</th>
-                                <th>Técnico</th>
-                                <th>Material</th>
-                                <th>Qtd Utilizada</th>
-                            </tr>
-                        </thead>
-                        <tbody>${rows}</tbody>
-                    </table>
-                </div>
-                <button type="button" id="btnConfirmarUsoTecnicoEstoque" class="btn-primary" style="margin-top: 14px;" onclick="confirmarUsoMaterialEAbaterEstoque()">✅ Confirmar Uso e Abater do Estoque</button>
-                ${dados.confirmadoEstoque ? `<div class="card-destaque" style="margin-top:10px;">✅ Quantidades confirmadas e abatidas do estoque de <b>${filial}</b>. Clique em <b>Exportar Relatório em PDF</b> para gerar o documento de assinatura.</div>` : ""}
-            `;
-        }
-
-        else if (tipo === "estoque_filial") {
-            let rows = dados.map(i => `
-                <tr>
-                    <td><b>${i.material}</b></td>
-                    <td>${formatarDataISOparaBR(i.data_ultima_entrada)}</td>
-                    <td>${i.qtd_ultima_entrada}</td>
-                    <td>${i.qtd_anterior}</td>
-                    <td>${formatarDataISOparaBR(i.data_ultima_os)}</td>
-                    <td><b>${i.estoque}</b></td>
-                </tr>
-            `).join("");
-            area.innerHTML = `
-                <div class="card-destaque"><b>Estoque Atual — Filial:</b> ${filial}</div>
-                <div style="overflow-x:auto;">
-                    <table>
-                        <thead><tr><th>Material</th><th>Última Entrada</th><th>Qtd Comprada</th><th>Qtd Anterior</th><th>Último Uso O.S</th><th>Estoque Atual</th></tr></thead>
-                        <tbody>${rows}</tbody>
-                    </table>
-                </div>
-            `;
-        }
-
-        else if (tipo === "atividade_equipe") {
-            const c = dados.contagemEquipes || { "01": 0, "02": 0, "03": 0, "04": 0 };
-            const total = (c["01"] || 0) + (c["02"] || 0) + (c["03"] || 0) + (c["04"] || 0);
-
-            area.innerHTML = `
-                <div class="card-destaque"><b>Atividade das Equipes — Filial:</b> ${filial} | <b>Período:</b> ${dataInicio} a ${dataFim} | <b>Total de O.S.:</b> ${total}</div>
-                <table>
-                    <thead><tr><th>Equipe 01</th><th>Equipe 02</th><th>Equipe 03</th><th>Equipe 04</th><th>Total Geral</th></tr></thead>
-                    <tbody><tr><td><b>${c["01"]}</b> O.S.</td><td><b>${c["02"]}</b> O.S.</td><td><b>${c["03"]}</b> O.S.</td><td><b>${c["04"]}</b> O.S.</td><td><b>${total}</b> O.S.</td></tr></tbody>
-                </table>
-                <div class="charts-grid">
-                    <div class="chart-card"><canvas id="canvasGraficoBarras"></canvas></div>
-                    <div class="chart-card"><canvas id="canvasGraficoPizza"></canvas></div>
-                </div>
-            `;
-
-            if (chartBarrasInst) chartBarrasInst.destroy();
-            if (chartPizzaInst) chartPizzaInst.destroy();
-
-            const labels = ["Equipe 01", "Equipe 02", "Equipe 03", "Equipe 04"];
-            const valores = [c["01"] || 0, c["02"] || 0, c["03"] || 0, c["04"] || 0];
-            const cores = ["#00897b", "#007bff", "#ff9800", "#6f42c1"];
-
-            chartBarrasInst = new Chart(document.getElementById("canvasGraficoBarras"), {
-                type: "bar",
-                data: {
-                    labels: labels,
-                    datasets: [{ label: "Qtd de O.S. Registradas", data: valores, backgroundColor: cores }]
-                },
-                options: {
-                    responsive: true,
-                    plugins: { title: { display: true, text: "O.S. por Equipe (Barras)" }, legend: { display: false } },
-                    scales: { y: { beginAtZero: true, ticks: { stepSize: 1 } } }
-                }
-            });
-
-            chartPizzaInst = new Chart(document.getElementById("canvasGraficoPizza"), {
-                type: "pie",
-                data: {
-                    labels: labels,
-                    datasets: [{ data: valores, backgroundColor: cores }]
-                },
-                options: {
-                    responsive: true,
-                    plugins: { title: { display: true, text: "Participação por Equipe (Fatia)" } }
-                }
-            });
-        }
-
-        else if (tipo === "notas_entrada") {
-            const notas = dados.notas || [];
-            let rows = notas.map(n => `
-                <tr>
-                    <td>${normalizarDataBR(n.data)}</td>
-                    <td><b>${n.nf}</b></td>
-                    <td>${n.resumo_texto}</td>
-                </tr>
-            `).join("");
-            if (!rows) rows = `<tr><td colspan="3" style="text-align:center;">Nenhuma Nota de Entrada encontrada no período.</td></tr>`;
-
-            area.innerHTML = `
-                <div class="card-destaque"><b>Notas de Entrada — Filial:</b> ${filial} | <b>Período:</b> ${dataInicio} a ${dataFim}</div>
-                <div style="overflow-x:auto;">
-                    <table>
-                        <thead><tr><th>Data Entrada</th><th>Nº Nota Fiscal</th><th>Materiais Lançados</th></tr></thead>
-                        <tbody>${rows}</tbody>
-                    </table>
-                </div>
-            `;
-        }
-
-        else if (tipo === "entrada_materiais") {
-            const entradas = dados.entradasMaterial || [];
-            const ult = dados.ultimaEntrada;
-            let bannerUlt = "";
-            if (material) {
-                bannerUlt = ult
-                    ? `<div class="card-destaque"><b>Última Entrada de "${material}" (${filial}):</b> Data: <b>${normalizarDataBR(ult.data)}</b> | Quantidade: <b>${ult.quantidade}</b> (NF: ${ult.nf})</div>`
-                    : `<div class="card-destaque">Nenhuma entrada registrada para <b>${material}</b> na filial ${filial}.</div>`;
-            }
-
-            let rows = entradas.map(e => `
-                <tr>
-                    <td>${normalizarDataBR(e.data)}</td>
-                    <td><b>${e.nf}</b></td>
-                    <td>${e.material}</td>
-                    <td><b>${e.quantidade}</b></td>
-                </tr>
-            `).join("");
-            if (!rows) rows = `<tr><td colspan="4" style="text-align:center;">Nenhuma entrada encontrada no período selecionado.</td></tr>`;
-
-            area.innerHTML = `
-                ${bannerUlt}
-                <div style="overflow-x:auto;">
-                    <table>
-                        <thead><tr><th>Data</th><th>Nº NF</th><th>Material</th><th>Quantidade</th></tr></thead>
-                        <tbody>${rows}</tbody>
-                    </table>
-                </div>
-            `;
-        }
-
-        else if (tipo === "transferencias_periodo") {
-            const lista = dados.lista || [];
-            let rows = lista.map(t => `
-                <tr>
-                    <td>${normalizarDataBR(t.data_pedido)}</td>
-                    <td>${normalizarDataBR(t.data_envio)}</td>
-                    <td>${t.origem}</td>
-                    <td>${t.destino}</td>
-                    <td><b>${t.status}</b></td>
-                    <td>${t.materiais_texto}</td>
-                </tr>
-            `).join("");
-            if (!rows) rows = `<tr><td colspan="6" style="text-align:center;">Nenhuma transferência encontrada no período.</td></tr>`;
-
-            area.innerHTML = `
-                <div class="card-destaque"><b>Transferências — Filial:</b> ${filial} | <b>Período:</b> ${dataInicio} a ${dataFim}</div>
-                <div style="overflow-x:auto;">
-                    <table>
-                        <thead><tr><th>Data Pedido</th><th>Data Envio</th><th>Origem</th><th>Destino</th><th>Status</th><th>Materiais</th></tr></thead>
-                        <tbody>${rows}</tbody>
-                    </table>
-                </div>
-            `;
-        }
-    }
-
-    document.getElementById("btnExportarRelatorioPDF").addEventListener("click", () => {
-        if (!cacheRelatorioAtual) return;
         const { jsPDF } = window.jspdf;
-        const doc = new jsPDF();
-        const { tipo, filial, dataInicio, dataFim, tecnico, material, dados } = cacheRelatorioAtual;
+        const doc = new jsPDF("l", "mm", "a4");
 
-        const estilosTabela = {
+        const agora = new Date();
+        const pad = n => String(n).padStart(2, "0");
+        const dataRel = `${pad(agora.getDate())}/${pad(agora.getMonth() + 1)}/${agora.getFullYear()} ${pad(agora.getHours())}:${pad(agora.getMinutes())}`;
+
+        doc.setFontSize(14);
+        doc.setTextColor(0, 105, 92);
+        doc.setFont("helvetica", "bold");
+        doc.text("Ecomix Gestão e Planejamento — Relatório Gerencial", 14, 15);
+
+        doc.setFontSize(10);
+        doc.setTextColor(40, 40, 40);
+        doc.setFont("helvetica", "normal");
+        doc.text(`Tipo: ${cacheRelatorioAtual.tipo} | Filial: ${cacheRelatorioAtual.filial} | Período: ${cacheRelatorioAtual.periodoTxt} | Gerado em: ${dataRel}`, 14, 21);
+
+        doc.autoTable({
+            startY: 26,
+            head: [cacheRelatorioAtual.headers],
+            body: cacheRelatorioAtual.rows,
             theme: "grid",
-            headStyles: { fillColor: [0, 137, 123], textColor: [255, 255, 255], fontStyle: "bold" },
-            styles: { fontSize: 8.5, cellPadding: 2 },
-            alternateRowStyles: { fillColor: [245, 252, 251] }
-        };
+            headStyles: { fillColor: [111, 66, 193], textColor: [255, 255, 255], fontStyle: "bold" },
+            styles: { fontSize: 8.5, cellPadding: 2 }
+        });
 
-        if (tipo === "os_periodo") {
-            const y = desenharCabecalhoPDFEcomix(doc, "RELATÓRIO DE ORDENS DE SERVIÇO POR PERÍODO", `Filial: ${filial}  |  Período: ${dataInicio} a ${dataFim}`);
-            doc.autoTable({
-                startY: y,
-                head: [["Nº O.S", "Data", "Controladora", "Tipo", "Equipe", "Técnico", "Status"]],
-                body: (dados.lista || []).map(o => [o.numero_os, normalizarDataBR(o.data_inicial), o.controladora, o.tipo_servico, o.equipe, formatarTecnicoSeguro(o.tecnico), o.status_servico]),
-                ...estilosTabela
-            });
-            doc.save(`Relatorio_OS_${filial}.pdf`);
+        doc.save(`Relatorio_${cacheRelatorioAtual.tipo}_${cacheRelatorioAtual.filial}.pdf`);
+    });
+
+    document.getElementById("btnExportarCSVRelatorio").addEventListener("click", () => {
+        if (!cacheRelatorioAtual.headers || cacheRelatorioAtual.headers.length === 0) {
+            return alert("Gere um relatório primeiro antes de exportar em CSV.");
         }
-
-        else if (tipo === "uso_materiais") {
-            const y = desenharCabecalhoPDFEcomix(doc, "RELATÓRIO DE USO DE MATERIAIS POR PERÍODO", `Filial: ${filial}  |  Período: ${dataInicio} a ${dataFim}`);
-            doc.autoTable({
-                startY: y,
-                head: [["Nº O.S", "Data", "Controladora", "Material", "Qtd", "Técnico"]],
-                body: (dados.registros || []).map(r => [r.numero_os, normalizarDataBR(r.data), r.controladora || "-", r.material, r.quantidade, formatarTecnicoSeguro(r.tecnico)]),
-                ...estilosTabela
-            });
-            doc.save(`Relatorio_Uso_Materiais_${filial}.pdf`);
-        }
-
-        else if (tipo === "uso_material_tecnico") {
-            const itensAtuais = lerItensEditadosUsoTecnico();
-            dados.itensEditaveis = itensAtuais;
-
-            const y = desenharCabecalhoPDFEcomix(doc, "TERMO / RELATÓRIO DE USO DE MATERIAL POR TÉCNICO", `Filial: ${filial}  |  Técnico: ${tecnico || "Todos"}  |  Período: ${dataInicio} a ${dataFim}`);
-            doc.autoTable({
-                startY: y,
-                head: [["Técnico", "Material", "Qtd Utilizada"]],
-                body: itensAtuais.map(r => [
-                    formatarTecnicoSeguro(r.tecnico || tecnico),
-                    r.material,
-                    (r.quantidade === "" || r.quantidade === undefined) ? "0" : String(r.quantidade)
-                ]),
-                ...estilosTabela
-            });
-
-            let finalY = (doc.lastAutoTable ? doc.lastAutoTable.finalY : y) + 14;
-            if (finalY > 250) {
-                doc.addPage();
-                finalY = 25;
-            }
-
-            doc.setFontSize(9.5);
-            doc.setTextColor(30, 30, 30);
-            doc.setFont("helvetica", "normal");
-            doc.text("Declaramos para os devidos fins que os materiais acima listados foram aplicados nas respectivas Ordens de Serviço.", 14, finalY);
-
-            finalY += 16;
-            doc.setDrawColor(60, 60, 60);
-            doc.line(14, finalY, 92, finalY);
-            doc.line(110, finalY, 196, finalY);
-
-            doc.setFontSize(8.5);
-            doc.setFont("helvetica", "bold");
-            doc.text(`Técnico: ${tecnico || "___________________________"}`, 14, finalY + 5);
-            doc.text(`Supervisor: ${sessao.usuario}`, 110, finalY + 5);
-
-            doc.setFont("helvetica", "normal");
-            doc.text("Data da Assinatura: ____/____/________", 14, finalY + 12);
-            doc.text("Data da Assinatura: ____/____/________", 110, finalY + 12);
-
-            doc.save(`Relatorio_Material_Tecnico_${filial}.pdf`);
-        }
-
-        else if (tipo === "estoque_filial") {
-            const y = desenharCabecalhoPDFEcomix(doc, "RELATÓRIO DE ESTOQUE ATUAL", `Filial: ${filial}`);
-            doc.autoTable({
-                startY: y,
-                head: [["Material", "Últ. Entrada", "Qtd", "Últ. Uso O.S", "Estoque Atual"]],
-                body: (dados || []).map(i => [i.material, formatarDataISOparaBR(i.data_ultima_entrada), i.qtd_ultima_entrada, formatarDataISOparaBR(i.data_ultima_os), i.estoque]),
-                ...estilosTabela
-            });
-            doc.save(`Relatorio_Estoque_${filial}.pdf`);
-        }
-
-        else if (tipo === "atividade_equipe") {
-            const y = desenharCabecalhoPDFEcomix(doc, "RELATÓRIO DE ATIVIDADE POR EQUIPE", `Filial: ${filial}  |  Período: ${dataInicio} a ${dataFim}`);
-            const c = dados.contagemEquipes || { "01": 0, "02": 0, "03": 0, "04": 0 };
-            const total = (c["01"] || 0) + (c["02"] || 0) + (c["03"] || 0) + (c["04"] || 0);
-
-            doc.autoTable({
-                startY: y,
-                head: [["Equipe 01", "Equipe 02", "Equipe 03", "Equipe 04", "Total de O.S."]],
-                body: [[c["01"], c["02"], c["03"], c["04"], total]],
-                ...estilosTabela
-            });
-
-            const afterTableY = (doc.lastAutoTable ? doc.lastAutoTable.finalY : y) + 10;
-            const cBarras = document.getElementById("canvasGraficoBarras");
-            const cPizza = document.getElementById("canvasGraficoPizza");
-            if (cBarras) {
-                doc.addImage(cBarras.toDataURL("image/png"), "PNG", 14, afterTableY, 90, 62);
-            }
-            if (cPizza) {
-                doc.addImage(cPizza.toDataURL("image/png"), "PNG", 108, afterTableY, 85, 62);
-            }
-
-            doc.save(`Relatorio_Equipes_${filial}.pdf`);
-        }
-
-        else if (tipo === "notas_entrada") {
-            const y = desenharCabecalhoPDFEcomix(doc, "RELATÓRIO DE NOTAS DE ENTRADA POR PERÍODO", `Filial: ${filial}  |  Período: ${dataInicio} a ${dataFim}`);
-            doc.autoTable({
-                startY: y,
-                head: [["Data Entrada", "Nº Nota Fiscal", "Materiais Lançados"]],
-                body: (dados.notas || []).map(n => [normalizarDataBR(n.data), n.nf, n.resumo_texto]),
-                ...estilosTabela
-            });
-            doc.save(`Relatorio_Notas_Entrada_${filial}.pdf`);
-        }
-
-        else if (tipo === "entrada_materiais") {
-            const sub = `Filial: ${filial}  |  Período: ${dataInicio} a ${dataFim}` + (material ? `  |  Material: ${material}` : "");
-            const y = desenharCabecalhoPDFEcomix(doc, "RELATÓRIO DE ENTRADA DE MATERIAIS POR PERÍODO", sub);
-
-            let startTableY = y;
-            if (material && dados.ultimaEntrada) {
-                doc.setFontSize(9);
-                doc.setTextColor(0, 105, 92);
-                doc.setFont("helvetica", "bold");
-                doc.text(`Última Entrada Registrada: ${normalizarDataBR(dados.ultimaEntrada.data)} — Qtd: ${dados.ultimaEntrada.quantidade} (NF: ${dados.ultimaEntrada.nf})`, 14, y + 2);
-                startTableY = y + 7;
-            }
-
-            doc.autoTable({
-                startY: startTableY,
-                head: [["Data", "Nº NF", "Material", "Quantidade"]],
-                body: (dados.entradasMaterial || []).map(e => [normalizarDataBR(e.data), e.nf, e.material, e.quantidade]),
-                ...estilosTabela
-            });
-            doc.save(`Relatorio_Entrada_Materiais_${filial}.pdf`);
-        }
-
-        else if (tipo === "transferencias_periodo") {
-            const y = desenharCabecalhoPDFEcomix(doc, "RELATÓRIO DE TRANSFERÊNCIAS ENTRE FILIAIS", `Filial: ${filial}  |  Período: ${dataInicio} a ${dataFim}`);
-            doc.autoTable({
-                startY: y,
-                head: [["Data Pedido", "Data Envio", "Origem", "Destino", "Status", "Materiais"]],
-                body: (dados.lista || []).map(t => [normalizarDataBR(t.data_pedido), normalizarDataBR(t.data_envio), t.origem, t.destino, t.status, t.materiais_texto]),
-                ...estilosTabela
-            });
-            doc.save(`Relatorio_Transferencias_${filial}.pdf`);
-        }
+        const escapeCSV = (val) => `"${String(val ?? "").replace(/"/g, '""')}"`;
+        const linhas = [
+            cacheRelatorioAtual.headers.map(escapeCSV).join(";"),
+            ...cacheRelatorioAtual.rows.map(r => r.map(escapeCSV).join(";"))
+        ];
+        const blob = new Blob(["\uFEFF" + linhas.join("\n")], { type: "text/csv;charset=utf-8;" });
+        const link = document.createElement("a");
+        link.href = URL.createObjectURL(blob);
+        link.download = `Relatorio_${cacheRelatorioAtual.tipo}_${cacheRelatorioAtual.filial}.csv`;
+        link.click();
     });
 </script>
 </body>
