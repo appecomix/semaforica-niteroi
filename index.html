@@ -87,6 +87,7 @@
         .card-destaque { background: #e8f5e9; border: 1px solid #a5d6a7; border-radius: 6px; padding: 12px; margin-bottom: 12px; font-size: 14px; color: #1b5e20; }
         .charts-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 18px; margin-top: 15px; }
         .chart-card { background: #fafafa; border: 1px solid #e0e0e0; border-radius: 8px; padding: 12px; }
+        .qtd-mensal-input { width: 95px !important; padding: 6px !important; margin: 0 !important; font-size: 13px !important; }
     </style>
 </head>
 <body>
@@ -510,7 +511,6 @@
 </div>
 
 <script>
-    // URL DE WEB APP OFICIAL
     const URL_APPS_SCRIPT = "https://script.google.com/macros/s/AKfycbwZkOGzMvWRBcR4kLawEI2RpIFlLBScCDfi5VDfCI5HuBZnuw2gtvPe-4_XgVh_QoQP/exec";
 
     let sessao = {
@@ -537,7 +537,6 @@
     let chartBarrasInst = null;
     let chartPizzaInst = null;
 
-    // --- NORMALIZAÇÃO ESTRITA DE DATA PARA dd/mm/aaaa ---
     function normalizarDataBR(valor) {
         const s = String(valor || "").trim();
         if (!s || s === "-") return s === "-" ? "-" : "";
@@ -559,7 +558,21 @@
         return limpo;
     }
 
-    // --- CABEÇALHO E RODAPÉ PADRÃO PDF ECOMIX ---
+    function normalizarChaveMaterial(nome) {
+        return String(nome || "")
+            .normalize("NFD")
+            .replace(/[\u0300-\u036f]/g, "")
+            .replace(/\s+/g, " ")
+            .trim()
+            .toLowerCase();
+    }
+
+    function extrairNumeroQuantidade(qtdVal) {
+        if (typeof qtdVal === "number") return isNaN(qtdVal) ? "" : qtdVal;
+        const m = String(qtdVal || "").replace(",", ".").match(/(\d+(?:\.\d+)?)/);
+        return m ? Number(m[1]) : "";
+    }
+
     function desenharCabecalhoPDFEcomix(doc, tituloRelatorio, subtituloInfo) {
         const imgLogo = document.getElementById("logoPrincipal");
         const agora = new Date();
@@ -594,7 +607,6 @@
         return 31;
     }
 
-    // --- FUNÇÕES DE NAVEGAÇÃO ---
     function abrirTela(id) {
         ["telaLogin", "telaMenu", "telaNovaOS", "telaRevisaoOS", "telaConsultaOS", "telaEstoque", "telaRelatorios"].forEach(t => {
             document.getElementById(t).classList.add("hidden");
@@ -739,6 +751,7 @@
         const listaCompletaMat = [...dadosIniciaisFilial.materiais];
         if (!listaCompletaMat.some(m => m.toLowerCase().includes("fita isolante"))) listaCompletaMat.push("Fita Isolante");
         if (!listaCompletaMat.some(m => m.toLowerCase().includes("auto fus"))) listaCompletaMat.push("Fita de Auto Fusão");
+        if (!listaCompletaMat.some(m => m.toLowerCase().includes("luva"))) listaCompletaMat.push("Luva");
 
         listaCompletaMat.forEach((mat, idx) => {
             const isFita = mat.toLowerCase().includes("fita isolante") || mat.toLowerCase().includes("auto fus");
@@ -748,7 +761,7 @@
             div.innerHTML = `
                 <input type="checkbox" class="chk-mat-os" data-nome="${mat}" data-fita="${isFita}" data-cabo="${isCabo}" id="mat_os_${idx}">
                 <label for="mat_os_${idx}" style="margin:0; font-size:12px; flex:1; cursor:pointer;">${mat}</label>
-                ${isFita ? '<span style="font-size:11px; color:#666;">(Uso geral)</span>' : `<input type="number" class="qtd-mat-os" min="1" placeholder="${isCabo ? 'Metros' : 'Qtd'}" style="width:72px; padding:4px; margin:0;">`}
+                ${isFita ? '<span style="font-size:11px; color:#666;">(Uso geral)</span>' : `<input type="number" step="any" class="qtd-mat-os" min="0" placeholder="${isCabo ? 'Metros' : 'Qtd'}" style="width:72px; padding:4px; margin:0;">`}
             `;
             gridMat.appendChild(div);
         });
@@ -1203,7 +1216,6 @@
         window.open(`https://api.whatsapp.com/send?text=${encodeURIComponent(texto)}`, "_blank");
     }
 
-    // --- PDF DA ORDEM DE SERVIÇO COM VISUAL PADRÃO DO RELATÓRIO DE ESTOQUE ---
     function gerarPDFOrdemServico(idx) {
         const os = cacheConsultaOS[idx];
         const { jsPDF } = window.jspdf;
@@ -1475,6 +1487,7 @@
         const lista = cacheEstoqueAtual.map(i => i.material);
         if (!lista.some(m => m.toLowerCase().includes("fita isolante"))) lista.push("Fita Isolante");
         if (!lista.some(m => m.toLowerCase().includes("auto fus"))) lista.push("Fita de Auto Fusão");
+        if (!lista.some(m => m.toLowerCase().includes("luva"))) lista.push("Luva");
 
         const gridNF = document.getElementById("gridMateriaisNF");
         const gridTrans = document.getElementById("gridMateriaisTrans");
@@ -1486,14 +1499,14 @@
                 <div class="checkbox-item">
                     <input type="checkbox" class="chk-nf" data-mat="${mat}" id="nf_${i}">
                     <label for="nf_${i}" style="margin:0; font-size:12px; flex:1;">${mat}</label>
-                    <input type="number" class="qtd-nf" min="1" placeholder="Qtd" style="width:70px; padding:4px; margin:0;">
+                    <input type="number" step="any" class="qtd-nf" min="0" placeholder="Qtd" style="width:70px; padding:4px; margin:0;">
                 </div>
             `;
             gridTrans.innerHTML += `
                 <div class="checkbox-item">
                     <input type="checkbox" class="chk-tr" data-mat="${mat}" id="tr_${i}">
                     <label for="tr_${i}" style="margin:0; font-size:12px; flex:1;">${mat}</label>
-                    <input type="number" class="qtd-tr" min="1" placeholder="Qtd" style="width:70px; padding:4px; margin:0;">
+                    <input type="number" step="any" class="qtd-tr" min="0" placeholder="Qtd" style="width:70px; padding:4px; margin:0;">
                 </div>
             `;
         });
@@ -1610,7 +1623,7 @@
                     let itensHtml = p.itens.map((it, iIdx) => `
                         <div style="display:flex; align-items:center; gap:8px; margin:4px 0;">
                             <span style="flex:1; font-size:13px;">${it.material}</span>
-                            <input type="number" id="edit_tr_${idx}_${iIdx}" value="${it.quantidade}" ${p.status !== "Pendente" ? "disabled" : ""} style="width:75px; padding:4px; margin:0; font-size:12px;">
+                            <input type="number" step="any" id="edit_tr_${idx}_${iIdx}" value="${it.quantidade}" ${p.status !== "Pendente" ? "disabled" : ""} style="width:75px; padding:4px; margin:0; font-size:12px;">
                         </div>
                     `).join("");
 
@@ -1672,7 +1685,6 @@
         });
     }
 
-    // --- PDF ESTOQUE ---
     document.getElementById("btnExportarPDFEstoque").addEventListener("click", () => {
         if (cacheEstoqueAtual.length === 0) return alert("Não há dados de estoque para exportar.");
         const { jsPDF } = window.jspdf;
@@ -1790,6 +1802,64 @@
         }
     }
 
+    function montarListaConsolidadaUsoTecnico(registros, tecnicoSelecionado) {
+        const agregados = new Map();
+
+        (registros || []).forEach(r => {
+            const nome = String(r.material || "").trim();
+            if (!nome) return;
+            const chave = normalizarChaveMaterial(nome);
+            const qtdNum = extrairNumeroQuantidade(r.quantidade);
+
+            if (!agregados.has(chave)) {
+                agregados.set(chave, {
+                    material: nome.toUpperCase(),
+                    quantidade: qtdNum === "" ? "" : Number(qtdNum),
+                    tecnico: formatarTecnicoSeguro(r.tecnico || tecnicoSelecionado),
+                    osRefs: r.numero_os ? [String(r.numero_os)] : [],
+                    datas: r.data ? [normalizarDataBR(r.data)] : [],
+                    controladoras: r.controladora ? [String(r.controladora)] : []
+                });
+            } else {
+                const atual = agregados.get(chave);
+                if (qtdNum !== "") {
+                    atual.quantidade = (atual.quantidade === "" ? 0 : Number(atual.quantidade)) + Number(qtdNum);
+                }
+                if (r.numero_os && atual.osRefs.indexOf(String(r.numero_os)) === -1) atual.osRefs.push(String(r.numero_os));
+                if (r.data && atual.datas.indexOf(normalizarDataBR(r.data)) === -1) atual.datas.push(normalizarDataBR(r.data));
+                if (r.controladora && atual.controladoras.indexOf(String(r.controladora)) === -1) atual.controladoras.push(String(r.controladora));
+            }
+        });
+
+        const obrigatorios = [
+            { chave: "fita isolante", label: "FITA ISOLANTE" },
+            { chave: "fita de auto fusao", label: "FITA DE AUTO FUSÃO" },
+            { chave: "luva", label: "LUVA" }
+        ];
+
+        obrigatorios.forEach(itemObr => {
+            const jaExiste = Array.from(agregados.keys()).some(k => {
+                if (itemObr.chave === "luva") return k === "luva" || k === "luvas" || k.includes("luva");
+                if (itemObr.chave === "fita de auto fusao") return k.includes("auto fus");
+                return k.includes(itemObr.chave);
+            });
+
+            if (!jaExiste) {
+                agregados.set(itemObr.chave, {
+                    material: itemObr.label,
+                    quantidade: "",
+                    tecnico: formatarTecnicoSeguro(tecnicoSelecionado),
+                    osRefs: [],
+                    datas: [],
+                    controladoras: [],
+                    obrigatorio: true
+                });
+            }
+        });
+
+        return Array.from(agregados.values());
+    }
+
     document.getElementById("btnGerarRelatorio").addEventListener("click", () => {
         const tipo = document.getElementById("relTipo").value;
         const filial = document.getElementById("relFilial").value;
@@ -1831,14 +1901,23 @@
                     area.innerHTML = `<p style="color:red;">Erro: ${res.error}</p>`;
                     return;
                 }
+
+                const dadosPreparados = { ...res };
+                if (tipo === "uso_material_tecnico") {
+                    dadosPreparados.itensEditaveis = montarListaConsolidadaUsoTecnico(res.registros || [], tecnico);
+                    dadosPreparados.confirmadoEstoque = false;
+                }
+
                 cacheRelatorioAtual = {
                     tipo,
                     filial,
+                    dataInicioISO: dataInicio,
+                    dataFimISO: dataFim,
                     dataInicio: dataInicio ? formatarDataISOparaBR(dataInicio) : "Início",
                     dataFim: dataFim ? formatarDataISOparaBR(dataFim) : "Atual",
                     tecnico,
                     material,
-                    dados: res
+                    dados: dadosPreparados
                 };
                 renderizarRelatorioNaTela(cacheRelatorioAtual);
                 btnPDF.classList.remove("hidden");
@@ -1849,6 +1928,79 @@
                 area.innerHTML = "<p style='color:red;'>Erro de conexão ao gerar relatório.</p>";
             });
     });
+
+    function lerItensEditadosUsoTecnico() {
+        if (!cacheRelatorioAtual || !Array.isArray(cacheRelatorioAtual.dados.itensEditaveis)) return [];
+        return cacheRelatorioAtual.dados.itensEditaveis.map((item, idx) => {
+            const inp = document.getElementById(`qtd_uso_tec_${idx}`);
+            const rawVal = inp ? inp.value.trim() : String(item.quantidade || "");
+            const numQtd = rawVal === "" ? 0 : Number(rawVal.replace(",", "."));
+            return {
+                ...item,
+                quantidade: isNaN(numQtd) ? 0 : numQtd
+            };
+        });
+    }
+
+    function confirmarUsoMaterialEAbaterEstoque() {
+        if (!cacheRelatorioAtual || cacheRelatorioAtual.tipo !== "uso_material_tecnico") return;
+
+        const itensAtualizados = lerItensEditadosUsoTecnico();
+        cacheRelatorioAtual.dados.itensEditaveis = itensAtualizados;
+
+        const itensParaAbater = itensAtualizados
+            .filter(it => Number(it.quantidade) > 0)
+            .map(it => ({
+                material: it.material,
+                quantidade: Number(it.quantidade)
+            }));
+
+        if (itensParaAbater.length === 0) {
+            alert("Digite a quantidade utilizada (maior que zero) em pelo menos um material antes de confirmar.");
+            return;
+        }
+
+        const btnConfirmar = document.getElementById("btnConfirmarUsoTecnicoEstoque");
+        if (btnConfirmar) {
+            btnConfirmar.disabled = true;
+            btnConfirmar.innerText = "Confirmando e abatendo do estoque...";
+        }
+
+        fetch(URL_APPS_SCRIPT, {
+            method: "POST",
+            headers: { "Content-Type": "text/plain;charset=utf-8" },
+            body: JSON.stringify({
+                action: "confirmarUsoMaterialTecnico",
+                filial: cacheRelatorioAtual.filial,
+                tecnico: cacheRelatorioAtual.tecnico || sessao.usuario,
+                data_referencia: cacheRelatorioAtual.dataFimISO || cacheRelatorioAtual.dataInicioISO || "",
+                usuario: sessao.usuario,
+                itens: itensParaAbater
+            })
+        })
+        .then(r => r.json())
+        .then(res => {
+            if (btnConfirmar) {
+                btnConfirmar.disabled = false;
+                btnConfirmar.innerText = "✅ Confirmar Uso e Abater do Estoque";
+            }
+            if (res.result === "success") {
+                cacheRelatorioAtual.dados.confirmadoEstoque = true;
+                alert(`Uso confirmado e abatido do estoque da filial ${cacheRelatorioAtual.filial}! Agora você já pode emitir o PDF.`);
+                renderizarRelatorioNaTela(cacheRelatorioAtual);
+                document.getElementById("btnExportarRelatorioPDF").classList.remove("hidden");
+            } else {
+                alert("Erro ao abater estoque: " + (res.error || "Tente novamente."));
+            }
+        })
+        .catch(() => {
+            if (btnConfirmar) {
+                btnConfirmar.disabled = false;
+                btnConfirmar.innerText = "✅ Confirmar Uso e Abater do Estoque";
+            }
+            alert("Erro de comunicação ao confirmar o uso de material.");
+        });
+    }
 
     function renderizarRelatorioNaTela(rel) {
         const area = document.getElementById("areaResultadoRelatorio");
@@ -1906,30 +2058,46 @@
         }
 
         else if (tipo === "uso_material_tecnico") {
-            const registros = dados.registros || [];
-            let rows = registros.map(r => `
-                <tr>
-                    <td><b>${r.numero_os}</b></td>
-                    <td>${normalizarDataBR(r.data)}</td>
-                    <td>${formatarTecnicoSeguro(r.tecnico)}</td>
-                    <td>${r.controladora || "-"}</td>
-                    <td>${r.material}</td>
-                    <td><b>${r.quantidade}</b></td>
-                </tr>
-            `).join("");
-            if (!rows) rows = `<tr><td colspan="6" style="text-align:center;">Nenhum registro encontrado para o técnico/período selecionado.</td></tr>`;
+            const itens = dados.itensEditaveis || [];
+            let rows = itens.map((r, idx) => {
+                const refOS = (r.osRefs && r.osRefs.length) ? r.osRefs.join(", ") : "-";
+                const refData = (r.datas && r.datas.length) ? r.datas.join(", ") : (dataFim !== "Atual" ? dataFim : "-");
+                const valInput = (r.quantidade === "" || r.quantidade === undefined || r.quantidade === null) ? "" : r.quantidade;
+
+                return `
+                    <tr>
+                        <td><b>${refOS}</b></td>
+                        <td>${refData}</td>
+                        <td>${formatarTecnicoSeguro(r.tecnico || tecnico)}</td>
+                        <td><b>${r.material}</b></td>
+                        <td>
+                            <input type="number" step="any" min="0" id="qtd_uso_tec_${idx}" class="qtd-mensal-input" value="${valInput}" placeholder="Qtd">
+                        </td>
+                    </tr>
+                `;
+            }).join("");
 
             area.innerHTML = `
                 <div class="card-destaque">
                     <b>Filial:</b> ${filial} | <b>Técnico:</b> ${tecnico || "Todos"} | <b>Período:</b> ${dataInicio} a ${dataFim}<br>
-                    <small>Ao exportar em PDF, será gerado o formulário oficial com campos para assinatura do Técnico, Supervisor e Data.</small>
+                    <small>Preencha ou ajuste a quantidade utilizada no mês ao lado de cada material (incluindo Fita Isolante, Fita de Auto Fusão e Luva) e clique em <b>Confirmar Uso e Abater do Estoque</b> para baixar na planilha e emitir o PDF com assinatura.</small>
                 </div>
                 <div style="overflow-x:auto;">
                     <table>
-                        <thead><tr><th>Nº O.S</th><th>Data</th><th>Técnico</th><th>Controladora</th><th>Material</th><th>Qtd</th></tr></thead>
+                        <thead>
+                            <tr>
+                                <th>O.S Ref.</th>
+                                <th>Data</th>
+                                <th>Técnico</th>
+                                <th>Material</th>
+                                <th>Qtd Utilizada</th>
+                            </tr>
+                        </thead>
                         <tbody>${rows}</tbody>
                     </table>
                 </div>
+                <button type="button" id="btnConfirmarUsoTecnicoEstoque" class="btn-primary" style="margin-top: 14px;" onclick="confirmarUsoMaterialEAbaterEstoque()">✅ Confirmar Uso e Abater do Estoque</button>
+                ${dados.confirmadoEstoque ? `<div class="card-destaque" style="margin-top:10px;">✅ Quantidades confirmadas e abatidas do estoque de <b>${filial}</b>. Clique em <b>Exportar Relatório em PDF</b> para gerar o documento de assinatura.</div>` : ""}
             `;
         }
 
@@ -2119,11 +2287,18 @@
         }
 
         else if (tipo === "uso_material_tecnico") {
+            const itensAtuais = lerItensEditadosUsoTecnico();
+            dados.itensEditaveis = itensAtuais;
+
             const y = desenharCabecalhoPDFEcomix(doc, "TERMO / RELATÓRIO DE USO DE MATERIAL POR TÉCNICO", `Filial: ${filial}  |  Técnico: ${tecnico || "Todos"}  |  Período: ${dataInicio} a ${dataFim}`);
             doc.autoTable({
                 startY: y,
-                head: [["Nº O.S", "Data", "Técnico", "Controladora", "Material", "Qtd"]],
-                body: (dados.registros || []).map(r => [r.numero_os, normalizarDataBR(r.data), formatarTecnicoSeguro(r.tecnico), r.controladora || "-", r.material, r.quantidade]),
+                head: [["Técnico", "Material", "Qtd Utilizada"]],
+                body: itensAtuais.map(r => [
+                    formatarTecnicoSeguro(r.tecnico || tecnico),
+                    r.material,
+                    (r.quantidade === "" || r.quantidade === undefined) ? "0" : String(r.quantidade)
+                ]),
                 ...estilosTabela
             });
 
