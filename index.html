@@ -4,7 +4,6 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Ordem de Serviço - Ecomix</title>
-    <!-- Bibliotecas para PDF e Gráficos -->
     <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.5.28/jspdf.plugin.autotable.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
@@ -22,7 +21,7 @@
         }
         * { box-sizing: border-box; }
         body { font-family: Arial, sans-serif; background-color: var(--bg); margin: 0; padding: 10px; color: #333; }
-        .container { width: 100%; max-width: 960px; background: white; margin: 0 auto; padding: 18px; border-radius: 8px; box-shadow: 0 4px 12px rgba(0,0,0,0.1); }
+        .container { width: 100%; max-width: 980px; background: white; margin: 0 auto; padding: 18px; border-radius: 8px; box-shadow: 0 4px 12px rgba(0,0,0,0.1); }
         .box-central { width: 100%; max-width: 440px; margin: 25px auto; background: white; padding: 24px; border-radius: 8px; box-shadow: 0 4px 14px rgba(0,0,0,0.12); text-align: center; border-top: 5px solid var(--brand-green); }
         .hidden { display: none !important; }
         
@@ -89,6 +88,8 @@
         .grafico-card { border: 1px solid #ddd; border-radius: 6px; padding: 12px; background: #fafafa; }
         .grafico-card h3 { margin: 0 0 10px 0; font-size: 15px; color: #333; text-align: center; }
         .grafico-card canvas { max-height: 300px; width: 100% !important; }
+        .materiais-fixos-box { background: #f8f9fa; border: 1px solid #d1d9e0; border-radius: 6px; padding: 12px; margin-top: 12px; }
+        .materiais-fixos-titulo { font-weight: bold; color: var(--purple); font-size: 13px; margin-bottom: 10px; }
     </style>
 </head>
 <body>
@@ -460,7 +461,6 @@
     <fieldset>
         <legend>Configuração do Relatório</legend>
 
-        <!-- Linha superior exclusiva para Tipo de Relatório -->
         <div style="margin-bottom: 8px;">
             <label for="relTipo">Tipo de Relatório:</label>
             <select id="relTipo">
@@ -468,6 +468,7 @@
                 <option value="atividade_equipe">Atividade de Equipe por Período</option>
                 <option value="uso_materiais">Uso de Materiais por Período</option>
                 <option value="uso_material_tecnico">Uso de Material por Técnico e Filial</option>
+                <option value="trabalho_altura">Trabalho em Altura por Período</option>
                 <option value="notas_entrada">Nota de Entrada por Período</option>
                 <option value="entrada_materiais">Entrada de Materiais por Período</option>
                 <option value="transferencias_periodo">Transferências por Período e Filial</option>
@@ -500,6 +501,25 @@
             </div>
         </div>
 
+        <!-- Campos fixos para Uso de Material por Técnico e Filial -->
+        <div id="blocoMateriaisFixosTecnico" class="materiais-fixos-box hidden">
+            <div class="materiais-fixos-titulo">Materiais Fixos para Impressão e Abatimento no Estoque (ao exportar PDF/CSV):</div>
+            <div class="grid-3">
+                <div>
+                    <label for="qtdFixoFitaIsolante">Fita Isolante (Qtd):</label>
+                    <input type="number" id="qtdFixoFitaIsolante" min="0" step="1" placeholder="0">
+                </div>
+                <div>
+                    <label for="qtdFixoFitaAutoFusao">Fita Auto Fusão (Qtd):</label>
+                    <input type="number" id="qtdFixoFitaAutoFusao" min="0" step="1" placeholder="0">
+                </div>
+                <div>
+                    <label for="qtdFixoLuva">Luva (Qtd):</label>
+                    <input type="number" id="qtdFixoLuva" min="0" step="1" placeholder="0">
+                </div>
+            </div>
+        </div>
+
         <div class="grid-3" style="margin-top: 8px;">
             <button type="button" id="btnGerarRelatorio" class="btn-purple">📈 Gerar Relatório</button>
             <button type="button" id="btnExportarPDFRelatorio" class="btn-pdf">📄 Exportar PDF</button>
@@ -509,7 +529,6 @@
 
     <div id="resumoRelatorio" class="resumo-box hidden"></div>
 
-    <!-- Gráficos de Barras e Fatia para Atividade por Equipe -->
     <div id="blocoGraficosEquipe" class="graficos-grid hidden">
         <div class="grafico-card">
             <h3>Gráfico de Barras — O.S por Equipe</h3>
@@ -554,7 +573,7 @@
     let osNumeroSalvo = null;
     let cacheConsultaOS = [];
     let cacheEstoqueAtual = [];
-    let cacheRelatorioAtual = { tipo: "", filial: "", periodoTxt: "", headers: [], rows: [], resumoTexto: "" };
+    let cacheRelatorioAtual = { tipo: "", filial: "", periodoTxt: "", headers: [], rows: [], resumoTexto: "", registrosDetalhados: [] };
     let graficoBarrasEquipe = null;
     let graficoFatiaEquipe = null;
 
@@ -713,7 +732,7 @@
         gridMat.innerHTML = "";
         const listaCompletaMat = [...dadosIniciaisFilial.materiais];
         if (!listaCompletaMat.some(m => m.toLowerCase().includes("fita isolante"))) listaCompletaMat.push("Fita Isolante");
-        if (!listaCompletaMat.some(m => m.toLowerCase().includes("auto fus"))) listaCompletaMat.push("Fita de Auto Fusão");
+        if (!listaCompletaMat.some(m => m.toLowerCase().includes("auto fus"))) listaCompletaMat.push("Fita Auto Fusão");
 
         listaCompletaMat.forEach((mat, idx) => {
             const isFita = mat.toLowerCase().includes("fita isolante") || mat.toLowerCase().includes("auto fus");
@@ -1173,6 +1192,30 @@
         window.open(`https://api.whatsapp.com/send?text=${encodeURIComponent(texto)}`, "_blank");
     }
 
+    function adicionarCabecalhoPadraoRelatorioPDF(doc, titulo, subtitulo) {
+        const imgLogo = document.getElementById("logoPrincipal");
+        doc.setFillColor(0, 137, 123);
+        doc.rect(14, 10, doc.internal.pageSize.getWidth() - 28, 12, "F");
+
+        if (imgLogo) {
+            try {
+                doc.addImage(imgLogo, "PNG", 16, 11.5, 24, 9);
+            } catch (e) {}
+        }
+
+        doc.setFont("helvetica", "bold");
+        doc.setFontSize(12);
+        doc.setTextColor(255, 255, 255);
+        doc.text(titulo, 44, 17.5);
+
+        doc.setFont("helvetica", "normal");
+        doc.setFontSize(9);
+        doc.setTextColor(50, 50, 50);
+        doc.text(subtitulo, 14, 27);
+        doc.setDrawColor(0, 137, 123);
+        doc.line(14, 29.5, doc.internal.pageSize.getWidth() - 14, 29.5);
+    }
+
     function gerarPDFOrdemServico(idx) {
         const os = cacheConsultaOS[idx];
         const { jsPDF } = window.jspdf;
@@ -1180,186 +1223,64 @@
 
         const dtIni = normalizarDataBR(os.data_inicial);
         const dtFin = normalizarDataBR(os.data_final);
+        const agora = new Date();
+        const pad = n => String(n).padStart(2, "0");
+        const dataRel = `${pad(agora.getDate())}/${pad(agora.getMonth() + 1)}/${agora.getFullYear()} ${pad(agora.getHours())}:${pad(agora.getMinutes())}`;
 
-        const fillHeader = [217, 217, 217];
-        const textDark = [20, 20, 20];
-        const borderDark = [60, 60, 60];
-
-        const tipoNorm = (os.tipo_servico || "").toLowerCase();
-        const isCorretivo = tipoNorm.includes("corretivo") ? "X" : "";
-        const isPreventivo = tipoNorm.includes("preventivo") ? "X" : "";
-        const isImplantacao = (tipoNorm.includes("implantação") || tipoNorm.includes("implantacao")) ? "X" : "";
-
-        const statusCtrlNorm = (os.status_controladora || "").toLowerCase();
-        const isOperacional = statusCtrlNorm.includes("operacional") ? "X" : "";
-        const isInoperante = statusCtrlNorm.includes("inoperante") ? "X" : "";
-
-        const statusServNorm = (os.status_servico || "").toLowerCase();
-        const isConcluido = (statusServNorm.includes("concluído") || statusServNorm.includes("concluido")) ? "X" : "";
-        const isPendente = statusServNorm.includes("pendente") ? "X" : "";
+        adicionarCabecalhoPadraoRelatorioPDF(
+            doc,
+            `ORDEM DE SERVIÇO Nº ${os.numero_os} — ECOMIX`,
+            `Filial: ${sessao.filial || "Niterói"} | Gerado em: ${dataRel}`
+        );
 
         const modNorm = (os.modelo_controlador || "").toLowerCase();
-        let lblCC1 = "TENSÃO 7,5VCC", valCC1 = os.tensao_75vcc || "";
-        let lblCC2 = "TENSÃO 12VCC", valCC2 = os.tensao_12vcc || "";
-        let lblCC3 = "TENSÃO 24VCC", valCC3 = os.tensao_24vcc || "";
-
-        if (modNorm === "dataprom") {
-            lblCC1 = "TENSÃO +5V"; valCC1 = os.tensao_mais5v || "";
-            lblCC2 = "TENSÃO -5V"; valCC2 = os.tensao_menos5v || "";
-            lblCC3 = "TENSÃO +12V"; valCC3 = os.tensao_mais12v || "";
-        } else if (modNorm === "tesc") {
-            lblCC1 = "CABO FLEX"; valCC1 = os.cabo_flex || "";
-            lblCC2 = ""; valCC2 = "";
-            lblCC3 = ""; valCC3 = "";
-        }
-
-        const cellTitle = (txt) => ({
-            content: txt,
-            colSpan: 12,
-            styles: { fillColor: fillHeader, textColor: textDark, fontStyle: "bold", halign: "center", cellPadding: 1.3 }
-        });
-
-        const body = [
-            [
-                { content: "", colSpan: 3, styles: { minCellHeight: 11 } },
-                { content: "ORDEM DE SERVIÇO", colSpan: 6, styles: { fontSize: 12, fontStyle: "bold", halign: "center", valign: "middle" } },
-                { content: "Nº SM", colSpan: 2, styles: { fillColor: fillHeader, fontStyle: "bold", halign: "center", valign: "middle" } },
-                { content: String(os.numero_os || ""), colSpan: 1, styles: { fontStyle: "bold", halign: "center", valign: "middle" } }
-            ],
-            [cellTitle("CONTROLADORA")],
-            [{ content: os.controladora || "", colSpan: 12, styles: { cellPadding: 1.8 } }],
-            [cellTitle("TIPO DO SERVIÇO")],
-            [
-                { content: "CORRETIVO", colSpan: 3, styles: { fontStyle: "bold", halign: "right" } },
-                { content: isCorretivo, colSpan: 1, styles: { fontStyle: "bold", halign: "center" } },
-                { content: "PREVENTIVO", colSpan: 3, styles: { fontStyle: "bold", halign: "right" } },
-                { content: isPreventivo, colSpan: 1, styles: { fontStyle: "bold", halign: "center" } },
-                { content: "IMPLANTAÇÃO", colSpan: 3, styles: { fontStyle: "bold", halign: "right" } },
-                { content: isImplantacao, colSpan: 1, styles: { fontStyle: "bold", halign: "center" } }
-            ],
-            [cellTitle("PERÍODO DA ATIVIDADE")],
-            [
-                { content: "INÍCIO", colSpan: 5, styles: { fontStyle: "bold", halign: "center" } },
-                { content: "", colSpan: 1 },
-                { content: "TÉRMINO", colSpan: 6, styles: { fontStyle: "bold", halign: "center" } }
-            ],
-            [
-                { content: "DATA", colSpan: 1, styles: { fontStyle: "bold", halign: "right" } },
-                { content: dtIni, colSpan: 2, styles: { halign: "center" } },
-                { content: "HORA", colSpan: 1, styles: { fontStyle: "bold", halign: "right" } },
-                { content: os.hora_inicial || "", colSpan: 1, styles: { halign: "center" } },
-                { content: "", colSpan: 1 },
-                { content: "DATA", colSpan: 2, styles: { fontStyle: "bold", halign: "right" } },
-                { content: dtFin, colSpan: 2, styles: { halign: "center" } },
-                { content: "HORA", colSpan: 1, styles: { fontStyle: "bold", halign: "right" } },
-                { content: os.hora_final || "", colSpan: 1, styles: { halign: "center" } }
-            ],
-            [
-                { content: "CÓDIGO DO SERVIÇO", colSpan: 3, styles: { fillColor: fillHeader, fontStyle: "bold", halign: "center" } },
-                { content: os.codigos_servico || "", colSpan: 9, styles: { halign: "left" } }
-            ],
-            [cellTitle("DESCRIÇÃO DO SERVIÇO REALIZADO")],
-            [{ content: os.descricao_servico || "", colSpan: 12, styles: { cellPadding: 2, minCellHeight: 11 } }],
-            [cellTitle("MANUTENÇÃO PREVENTIVA")],
-            [
-                { content: os.tensao_ca || "", colSpan: 2, styles: { halign: "left" } },
-                { content: "TENSÃO (CA)", colSpan: 3, styles: { fontStyle: "bold" } },
-                { content: "", colSpan: 1 },
-                { content: os.aterramento || "", colSpan: 2, styles: { halign: "left" } },
-                { content: "ATERRAMENTO", colSpan: 4, styles: { fontStyle: "bold" } }
-            ],
-            [
-                { content: valCC1, colSpan: 2, styles: { halign: "left" } },
-                { content: lblCC1, colSpan: 3, styles: { fontStyle: "bold" } },
-                { content: "", colSpan: 1 },
-                { content: os.fusiveis || "", colSpan: 2, styles: { halign: "left" } },
-                { content: "FUSÍVEIS", colSpan: 4, styles: { fontStyle: "bold" } }
-            ],
-            [
-                { content: valCC2, colSpan: 2, styles: { halign: "left" } },
-                { content: lblCC2, colSpan: 3, styles: { fontStyle: "bold" } },
-                { content: "", colSpan: 1 },
-                { content: os.padronizada || "", colSpan: 2, styles: { halign: "left" } },
-                { content: "PADRONIZADA", colSpan: 4, styles: { fontStyle: "bold" } }
-            ],
-            [
-                { content: valCC3, colSpan: 2, styles: { halign: "left" } },
-                { content: lblCC3, colSpan: 3, styles: { fontStyle: "bold" } },
-                { content: "", colSpan: 1 },
-                { content: os.nobreak || "", colSpan: 2, styles: { halign: "left" } },
-                { content: "NOBREAK", colSpan: 4, styles: { fontStyle: "bold" } }
-            ],
-            [cellTitle("CABEAMENTO")],
-            [{ content: os.cabeamento || "", colSpan: 12 }],
-            [cellTitle("INVÓLUCRO")],
-            [{ content: os.involucro || "", colSpan: 12 }],
-            [cellTitle("GABINETES")],
-            [{ content: os.gabinetes || "", colSpan: 12 }],
-            [cellTitle("PLACAS DE CPU E POTÊNCIA")],
-            [{ content: os.placas_cpu_potencia || "", colSpan: 12 }],
-            [cellTitle("GRUPOS FOCAIS")],
-            [{ content: os.grupos_focais || "", colSpan: 12 }],
-            [cellTitle("COLUNAS")],
-            [{ content: os.colunas || "", colSpan: 12 }],
-            [cellTitle("BRAÇOS")],
-            [{ content: os.bracos || "", colSpan: 12 }],
-            [
-                { content: "STATUS DA CONTROLADORA", colSpan: 4, styles: { fontStyle: "bold" } },
-                { content: "OPERACIONAL", colSpan: 3, styles: { fontStyle: "bold", halign: "right" } },
-                { content: isOperacional, colSpan: 1, styles: { fontStyle: "bold", halign: "center" } },
-                { content: "INOPERANTE", colSpan: 3, styles: { fontStyle: "bold", halign: "right" } },
-                { content: isInoperante, colSpan: 1, styles: { fontStyle: "bold", halign: "center" } }
-            ],
-            [
-                { content: "STATUS DO SERVIÇO", colSpan: 4, styles: { fontStyle: "bold" } },
-                { content: "CONCLUÍDO", colSpan: 3, styles: { fontStyle: "bold", halign: "right" } },
-                { content: isConcluido, colSpan: 1, styles: { fontStyle: "bold", halign: "center" } },
-                { content: "PENDENTE", colSpan: 3, styles: { fontStyle: "bold", halign: "right" } },
-                { content: isPendente, colSpan: 1, styles: { fontStyle: "bold", halign: "center" } }
-            ],
-            [cellTitle("PENDÊNCIA")],
-            [{ content: os.pendencia || "", colSpan: 12, styles: { minCellHeight: 7 } }],
-            [cellTitle("MATERIAL UTILIZADO")],
-            [{ content: os.material_texto || "Nenhum material utilizado", colSpan: 12, styles: { minCellHeight: 7 } }],
-            [cellTitle("OBSERVAÇÃO")],
-            [{ content: os.observacao || "", colSpan: 12, styles: { cellPadding: 2, minCellHeight: 12 } }],
-            [cellTitle("IDENTIFICAÇÃO")],
-            [
-                { content: "EQUIPE", colSpan: 2, styles: { fontStyle: "bold" } },
-                { content: os.equipe || "", colSpan: 2, styles: { halign: "center" } },
-                { content: "TÉCNICO RESPONSÁVEL", colSpan: 4, styles: { fontStyle: "bold" } },
-                { content: os.tecnico || "", colSpan: 4 }
-            ],
-            [
-                { content: "SUPERVISOR", colSpan: 3, styles: { fontStyle: "bold" } },
-                { content: "", colSpan: 9 }
-            ]
+        const dadosOS = [
+            ["Controladora", os.controladora || "-"],
+            ["Tipo do Serviço", os.tipo_servico || "-"],
+            ["Período da Atividade", `${dtIni} ${os.hora_inicial || ""} até ${dtFin} ${os.hora_final || ""}`.trim()],
+            ["Código do Serviço", os.codigos_servico || "-"],
+            ["Descrição do Serviço Realizado", os.descricao_servico || "-"],
+            ["Modelo da Controladora", os.modelo_controlador || "-"],
+            ["Tensão (CA) / Aterramento", `CA: ${os.tensao_ca || "-"} | Aterramento: ${os.aterramento || "-"}`]
         ];
 
-        const imgLogo = document.getElementById("logoPrincipal");
+        if (modNorm === "cross") {
+            dadosOS.push(["Tensões CC / Proteções", `7,5VCC: ${os.tensao_75vcc || "-"} | 12VCC: ${os.tensao_12vcc || "-"} | 24VCC: ${os.tensao_24vcc || "-"} | Fusíveis: ${os.fusiveis || "-"} | Padronizada: ${os.padronizada || "-"} | Nobreak: ${os.nobreak || "-"}`]);
+        } else if (modNorm === "dataprom") {
+            dadosOS.push(["Tensões CC / Proteções", `+5V: ${os.tensao_mais5v || "-"} | -5V: ${os.tensao_menos5v || "-"} | +12V: ${os.tensao_mais12v || "-"} | Fusíveis: ${os.fusiveis || "-"} | Padronizada: ${os.padronizada || "-"} | Nobreak: ${os.nobreak || "-"}`]);
+        } else if (modNorm === "tesc") {
+            dadosOS.push(["Parâmetros TESC", `Cabo Flex: ${os.cabo_flex || "-"} | Fusíveis: ${os.fusiveis || "-"} | Nobreak: ${os.nobreak || "-"}`]);
+        }
+
+        dadosOS.push(
+            ["Cabeamento", os.cabeamento || "-"],
+            ["Invólucro", os.involucro || "-"],
+            ["Gabinetes", os.gabinetes || "-"],
+            ["Placas de CPU e Potência", os.placas_cpu_potencia || "-"],
+            ["Grupos Focais", os.grupos_focais || "-"],
+            ["Colunas", os.colunas || "-"],
+            ["Braços", os.bracos || "-"],
+            ["Status da Controladora", os.status_controladora || "-"],
+            ["Status do Serviço", os.status_servico || "-"],
+            ["Pendência", os.pendencia || "-"],
+            ["Material Utilizado", os.material_texto || "Nenhum material utilizado"],
+            ["Observação", os.observacao || "-"],
+            ["Trabalho em Altura", `${os.trabalho_altura || "Não"}${os.trabalhadores_altura ? ` — Trabalhadores: ${os.trabalhadores_altura}` : ""}`],
+            ["Equipe", os.equipe || "-"],
+            ["Técnico Responsável", os.tecnico || "-"]
+        );
 
         doc.autoTable({
-            startY: 8,
-            margin: { left: 10, right: 10, bottom: 8 },
-            body: body,
+            startY: 33,
+            head: [["Campo", "Informação Registrada"]],
+            body: dadosOS,
             theme: "grid",
-            styles: {
-                font: "helvetica",
-                fontSize: 8.5,
-                textColor: textDark,
-                lineColor: borderDark,
-                lineWidth: 0.25,
-                cellPadding: 1.4,
-                valign: "middle",
-                overflow: "linebreak"
+            headStyles: { fillColor: [0, 137, 123], textColor: [255, 255, 255], fontStyle: "bold" },
+            columnStyles: {
+                0: { cellWidth: 58, fontStyle: "bold", fillColor: [241, 248, 247] },
+                1: { cellWidth: "auto" }
             },
-            didDrawCell: function(data) {
-                if (data.row.index === 0 && data.column.index === 0 && imgLogo) {
-                    try {
-                        doc.addImage(imgLogo, "PNG", data.cell.x + 2, data.cell.y + 1.2, 42, 8.5);
-                    } catch (e) {}
-                }
-            }
+            styles: { fontSize: 8.5, cellPadding: 2, overflow: "linebreak" }
         });
 
         doc.save(`OS_${os.numero_os}.pdf`);
@@ -1462,7 +1383,7 @@
     function montarListasMateriaisEstoque() {
         const lista = cacheEstoqueAtual.map(i => i.material);
         if (!lista.some(m => m.toLowerCase().includes("fita isolante"))) lista.push("Fita Isolante");
-        if (!lista.some(m => m.toLowerCase().includes("auto fus"))) lista.push("Fita de Auto Fusão");
+        if (!lista.some(m => m.toLowerCase().includes("auto fus"))) lista.push("Fita Auto Fusão");
 
         const gridNF = document.getElementById("gridMateriaisNF");
         const gridTrans = document.getElementById("gridMateriaisTrans");
@@ -1670,16 +1591,11 @@
         const pad = n => String(n).padStart(2, "0");
         const dataRel = `${pad(agora.getDate())}/${pad(agora.getMonth() + 1)}/${agora.getFullYear()} ${pad(agora.getHours())}:${pad(agora.getMinutes())}`;
 
-        doc.setFontSize(14);
-        doc.setTextColor(0, 105, 92);
-        doc.setFont("helvetica", "bold");
-        doc.text("Ecomix Gestão e Planejamento", 14, 15);
-        
-        doc.setFontSize(11);
-        doc.setTextColor(30, 30, 30);
-        doc.setFont("helvetica", "normal");
-        doc.text(`Relatório de Estoque Atual - Filial: ${filial} (Gerado em: ${dataRel})`, 14, 21);
-        doc.line(14, 25, 196, 25);
+        adicionarCabecalhoPadraoRelatorioPDF(
+            doc,
+            "ECOMIX — ESTOQUE ATUAL",
+            `Filial: ${filial} | Gerado em: ${dataRel}`
+        );
 
         const corpo = cacheEstoqueAtual.map(i => [
             i.material,
@@ -1690,7 +1606,7 @@
         ]);
 
         doc.autoTable({
-            startY: 30,
+            startY: 33,
             head: [["Material", "Últ. Entrada", "Qtd", "Últ. Uso O.S", "Estoque Atual"]],
             body: corpo,
             theme: "grid",
@@ -1748,11 +1664,14 @@
         const tipo = document.getElementById("relTipo").value;
         const boxTec = document.getElementById("boxRelTecnico");
         const boxMat = document.getElementById("boxRelMaterial");
+        const boxFixos = document.getElementById("blocoMateriaisFixosTecnico");
 
         if (tipo === "uso_material_tecnico") {
             boxTec.classList.remove("hidden");
+            boxFixos.classList.remove("hidden");
         } else {
             boxTec.classList.add("hidden");
+            boxFixos.classList.add("hidden");
         }
 
         if (tipo === "entrada_materiais") {
@@ -1844,6 +1763,18 @@
         });
     }
 
+    function obterMateriaisFixosTecnico() {
+        const fitaIsolante = Number(document.getElementById("qtdFixoFitaIsolante").value || 0);
+        const fitaAutoFusao = Number(document.getElementById("qtdFixoFitaAutoFusao").value || 0);
+        const luva = Number(document.getElementById("qtdFixoLuva").value || 0);
+
+        const lista = [];
+        if (fitaIsolante > 0) lista.push({ material: "Fita Isolante", quantidade: fitaIsolante });
+        if (fitaAutoFusao > 0) lista.push({ material: "Fita Auto Fusão", quantidade: fitaAutoFusao });
+        if (luva > 0) lista.push({ material: "Luva", quantidade: luva });
+        return lista;
+    }
+
     document.getElementById("btnGerarRelatorio").addEventListener("click", function() {
         const btn = this;
         const tipo = document.getElementById("relTipo").value;
@@ -1872,7 +1803,7 @@
                     return;
                 }
 
-                renderizarRelatorioNaTela(tipo, filial, dataInicioBR, dataFimBR, res);
+                renderizarRelatorioNaTela(tipo, filial, dataInicioBR, dataFimBR, tecnico, res);
             })
             .catch(err => {
                 btn.disabled = false;
@@ -1882,7 +1813,7 @@
             });
     });
 
-    function renderizarRelatorioNaTela(tipo, filial, dtIni, dtFim, res) {
+    function renderizarRelatorioNaTela(tipo, filial, dtIni, dtFim, tecnicoFiltro, res) {
         const thead = document.querySelector("#tabelaRelatorio thead");
         const tbody = document.querySelector("#tabelaRelatorio tbody");
         const resumoBox = document.getElementById("resumoRelatorio");
@@ -1894,6 +1825,7 @@
         let headers = [];
         let rows = [];
         let resumoTexto = "";
+        let registrosDetalhados = [];
 
         const periodoTxt = (dtIni || dtFim) ? `${dtIni || "Início"} até ${dtFim || "Atual"}` : "Todo o período";
 
@@ -1909,12 +1841,58 @@
             const totalGeral = rows.reduce((acc, r) => acc + (Number(r[1]) || 0), 0);
             resumoTexto = `<b>Filial:</b> ${filial} | <b>Período:</b> ${periodoTxt} | <b>Total Geral de O.S:</b> ${totalGeral}`;
             renderizarGraficosEquipe(contagem);
-        } else if (tipo === "uso_materiais" || tipo === "uso_material_tecnico") {
+        } else if (tipo === "uso_materiais") {
             headers = ["O.S", "Data", "Controladora", "Técnico", "Material", "Quantidade"];
             const regs = res.registros || [];
             rows = regs.map(x => [x.numero_os, normalizarDataBR(x.data), x.controladora, x.tecnico, x.material, String(x.quantidade)]);
             const totalQtd = regs.reduce((acc, x) => acc + (Number(x.quantidade) || 0), 0);
             resumoTexto = `<b>Filial:</b> ${filial} | <b>Período:</b> ${periodoTxt} | <b>Registros:</b> ${rows.length} | <b>Soma Quantidades:</b> ${totalQtd}`;
+        } else if (tipo === "uso_material_tecnico") {
+            headers = ["O.S", "Data", "Controladora", "Técnico", "Material", "Quantidade"];
+            // Filtra itens vindos da planilha removendo Fita Isolante e Fita Auto Fusão antigas para usar os campos fixos + Luva
+            const regsPlanilha = (res.registros || []).filter(x => {
+                const m = String(x.material || "").toUpperCase();
+                return !m.includes("FITA ISOLANTE") && !m.includes("FITA AUTO FUS");
+            });
+
+            const fixos = obterMateriaisFixosTecnico();
+            const tecNomeExib = tecnicoFiltro || (regsPlanilha[0] ? regsPlanilha[0].tecnico : sessao.usuario);
+            const dataRefExib = dtFim || dtIni || normalizarDataBR(new Date());
+
+            const linhasFixas = fixos.map(fx => [
+                "FIXO",
+                dataRefExib,
+                `Relatório Técnico (${filial})`,
+                tecNomeExib,
+                fx.material,
+                String(fx.quantidade)
+            ]);
+
+            const todosRegs = [...linhasFixas, ...regsPlanilha.map(x => [
+                x.numero_os,
+                normalizarDataBR(x.data),
+                x.controladora,
+                x.tecnico,
+                x.material,
+                String(x.quantidade)
+            ])];
+
+            rows = todosRegs;
+            const totalQtd = todosRegs.reduce((acc, r) => acc + (Number(r[5]) || 0), 0);
+            resumoTexto = `<b>Filial:</b> ${filial} | <b>Período:</b> ${periodoTxt} | <b>Técnico:</b> ${tecnicoFiltro || "Todos"} | <b>Registros:</b> ${rows.length} | <b>Soma Quantidades:</b> ${totalQtd}`;
+        } else if (tipo === "trabalho_altura") {
+            headers = ["O.S", "Data Inicial", "Data Final", "Controladora", "Equipe", "Técnico", "Ação"];
+            registrosDetalhados = res.lista || [];
+            rows = registrosDetalhados.map((x, idx) => [
+                x.numero_os,
+                normalizarDataBR(x.data_inicial),
+                normalizarDataBR(x.data_final),
+                x.controladora,
+                x.equipe,
+                x.tecnico,
+                `<button type="button" class="btn-pdf" style="width:auto; padding:4px 8px; font-size:11px; margin:0;" onclick="exportarPDFTrabalhoAltura(${idx})">PDF Ficha</button>`
+            ]);
+            resumoTexto = `<b>Filial:</b> ${filial} | <b>Período:</b> ${periodoTxt} | <b>O.S com Trabalho em Altura:</b> ${registrosDetalhados.length}`;
         } else if (tipo === "notas_entrada") {
             headers = ["Data Entrada", "Nº NF", "Materiais / Quantidades"];
             const notas = res.notas || [];
@@ -1937,7 +1915,7 @@
             resumoTexto = `<b>Filial:</b> ${filial} | <b>Período:</b> ${periodoTxt} | <b>Transferências:</b> ${rows.length}`;
         }
 
-        cacheRelatorioAtual = { tipo, filial, periodoTxt, headers, rows, resumoTexto };
+        cacheRelatorioAtual = { tipo, filial, periodoTxt, headers, rows, resumoTexto, registrosDetalhados };
 
         resumoBox.innerHTML = resumoTexto || "Relatório gerado.";
         resumoBox.classList.remove("hidden");
@@ -1957,69 +1935,357 @@
         });
     }
 
+    function abaterMateriaisFixosNoEstoqueSeNecessario(callback) {
+        if (cacheRelatorioAtual.tipo !== "uso_material_tecnico") {
+            if (callback) callback();
+            return;
+        }
+
+        const fixos = obterMateriaisFixosTecnico();
+        if (fixos.length === 0) {
+            if (callback) callback();
+            return;
+        }
+
+        const filial = cacheRelatorioAtual.filial || document.getElementById("relFilial").value;
+        const dtRef = document.getElementById("relDataFim").value
+            ? converterISOparaBR(document.getElementById("relDataFim").value)
+            : normalizarDataBR(new Date());
+
+        fetch(URL_APPS_SCRIPT, {
+            method: "POST",
+            headers: { "Content-Type": "text/plain;charset=utf-8" },
+            body: JSON.stringify({
+                action: "abaterMateriaisRelatorioTecnico",
+                filial: filial,
+                data_referencia: dtRef,
+                tecnico: document.getElementById("relTecnico").value || sessao.usuario,
+                itens: fixos
+            })
+        })
+        .then(r => r.json())
+        .then(() => {
+            if (callback) callback();
+        })
+        .catch(() => {
+            if (callback) callback();
+        });
+    }
+
+    function montarFichaAlturaPDF(doc, reg, filial) {
+        const border = [40, 40, 40];
+        const cinza = [225, 225, 225];
+        const marcar = (cond) => cond ? "(X)" : "( )";
+
+        const alturaAcima2m = true;
+        const riscoQueda = true;
+        const treinamentoEmDia = true;
+        const isolamentoArea = true;
+        const ancoragemSegura = true;
+        const epiCapacete = true;
+        const epiOculos = true;
+        const epiCinturao = true;
+        const epiCordaCabo = false;
+        const epiTravaQuedas = true;
+        const epiTalabarte = true;
+        const epiLuvas = true;
+        const epiOutros = false;
+        const epiAdequados = true;
+        const riscosAdicionais = true;
+        const climaBom = true;
+
+        const usaEscada = !!(reg.colunas || reg.bracos || String(reg.observacao || "").toLowerCase().includes("escada"));
+        const escadaPadrao = usaEscada;
+        const escadaApoio = usaEscada;
+        const escadaAntiderrapante = usaEscada;
+        const escadaSistemaAbertura = usaEscada;
+
+        const trabalhadoresTxt = reg.trabalhadores_altura || reg.tecnico || "";
+
+        const body = [
+            [
+                { content: "ecomix", colSpan: 2, styles: { fontStyle: "bold", fontSize: 12, halign: "center", valign: "middle" } },
+                { content: "TRABALHO EM ALTURA", colSpan: 8, styles: { fontStyle: "bold", fontSize: 12, halign: "center", valign: "middle" } },
+                { content: "Rev.01", colSpan: 2, styles: { fontStyle: "bold", halign: "center", valign: "middle" } }
+            ],
+            [
+                { content: `Local: ${reg.controladora || ""} (${filial})`, colSpan: 6 },
+                { content: `Serviço: ${reg.descricao_servico || reg.tipo_servico || ""}`, colSpan: 4 },
+                { content: `Nº OS: ${reg.numero_os || ""}`, colSpan: 2, styles: { fontStyle: "bold" } }
+            ],
+            [
+                { content: `Início:   Data: ${normalizarDataBR(reg.data_inicial)}    Hora: ${reg.hora_inicial || ""}`, colSpan: 6 },
+                { content: `Término:   Data: ${normalizarDataBR(reg.data_final)}    Hora: ${reg.hora_final || ""}`, colSpan: 6 }
+            ],
+            [
+                { content: "Trabalhador(es) —", colSpan: 3, styles: { fontStyle: "bold" } },
+                { content: trabalhadoresTxt, colSpan: 9 }
+            ],
+            [
+                { content: "Procedimentos que devem ser completados antes da atividade", colSpan: 12, styles: { fillColor: cinza, fontStyle: "bold", halign: "center" } }
+            ],
+            [
+                { content: "1. O trabalho é acima de 2 (dois) metros?", colSpan: 9 },
+                { content: `S ${marcar(alturaAcima2m)}`, colSpan: 2, styles: { halign: "center" } },
+                { content: `N ${marcar(!alturaAcima2m)}`, colSpan: 1, styles: { halign: "center" } }
+            ],
+            [
+                { content: "2. Oferece risco de queda pro trabalhador?", colSpan: 9 },
+                { content: `S ${marcar(riscoQueda)}`, colSpan: 2, styles: { halign: "center" } },
+                { content: `N ${marcar(!riscoQueda)}`, colSpan: 1, styles: { halign: "center" } }
+            ],
+            [
+                { content: "3. O treinamento em altura do(s) Trabalhado(res) está(ão) em dia?", colSpan: 9 },
+                { content: `S ${marcar(treinamentoEmDia)}`, colSpan: 2, styles: { halign: "center" } },
+                { content: `N ${marcar(!treinamentoEmDia)}`, colSpan: 1, styles: { halign: "center" } }
+            ],
+            [
+                { content: "4. Foi feito isolamento de área? Ele oferece proteção adequada para as demais pessoas", colSpan: 8 },
+                { content: "NA ( )", colSpan: 1, styles: { halign: "center" } },
+                { content: `S ${marcar(isolamentoArea)}`, colSpan: 2, styles: { halign: "center" } },
+                { content: `N ${marcar(!isolamentoArea)}`, colSpan: 1, styles: { halign: "center" } }
+            ],
+            [
+                { content: "5. Há pontos de ancoragem? E eles são seguros?", colSpan: 8 },
+                { content: "NA ( )", colSpan: 1, styles: { halign: "center" } },
+                { content: `S ${marcar(ancoragemSegura)}`, colSpan: 2, styles: { halign: "center" } },
+                { content: `N ${marcar(!ancoragemSegura)}`, colSpan: 1, styles: { halign: "center" } }
+            ],
+            [
+                { content: "6. EPIs:", colSpan: 12, styles: { fontStyle: "bold" } }
+            ],
+            [
+                { content: "Capacete", colSpan: 2 },
+                { content: "NA ( )", colSpan: 1 },
+                { content: `S ${marcar(epiCapacete)}`, colSpan: 1 },
+                { content: `N ${marcar(!epiCapacete)}`, colSpan: 1 },
+                { content: "Trava quedas adequado", colSpan: 3 },
+                { content: "NA ( )", colSpan: 1 },
+                { content: `S ${marcar(epiTravaQuedas)}`, colSpan: 2 },
+                { content: `N ${marcar(!epiTravaQuedas)}`, colSpan: 1 }
+            ],
+            [
+                { content: "Óculos", colSpan: 2 },
+                { content: "NA ( )", colSpan: 1 },
+                { content: `S ${marcar(epiOculos)}`, colSpan: 1 },
+                { content: `N ${marcar(!epiOculos)}`, colSpan: 1 },
+                { content: "Talabarte adequado", colSpan: 3 },
+                { content: "NA ( )", colSpan: 1 },
+                { content: `S ${marcar(epiTalabarte)}`, colSpan: 2 },
+                { content: `N ${marcar(!epiTalabarte)}`, colSpan: 1 }
+            ],
+            [
+                { content: "Cinturão paraquedista", colSpan: 2 },
+                { content: "NA ( )", colSpan: 1 },
+                { content: `S ${marcar(epiCinturao)}`, colSpan: 1 },
+                { content: `N ${marcar(!epiCinturao)}`, colSpan: 1 },
+                { content: "Luvas", colSpan: 3 },
+                { content: "NA ( )", colSpan: 1 },
+                { content: `S ${marcar(epiLuvas)}`, colSpan: 2 },
+                { content: `N ${marcar(!epiLuvas)}`, colSpan: 1 }
+            ],
+            [
+                { content: "Corda/Cabo de aço", colSpan: 2 },
+                { content: "NA ( )", colSpan: 1 },
+                { content: `S ${marcar(epiCordaCabo)}`, colSpan: 1 },
+                { content: `N ${marcar(!epiCordaCabo)}`, colSpan: 1 },
+                { content: "Outros:", colSpan: 3 },
+                { content: `NA ${marcar(!epiOutros)}`, colSpan: 1 },
+                { content: `S ${marcar(epiOutros)}`, colSpan: 2 },
+                { content: "N ( )", colSpan: 1 }
+            ],
+            [
+                { content: "7. Os EPI estão adequados ao risco de queda?", colSpan: 8 },
+                { content: "NA ( )", colSpan: 1 },
+                { content: `S ${marcar(epiAdequados)}`, colSpan: 2 },
+                { content: `N ${marcar(!epiAdequados)}`, colSpan: 1 }
+            ],
+            [
+                { content: "9. Há riscos adicionais como choque elétrico ou riscos mecânicos? Outros: _________", colSpan: 8 },
+                { content: "NA ( )", colSpan: 1 },
+                { content: `S ${marcar(riscosAdicionais)}`, colSpan: 2 },
+                { content: `N ${marcar(!riscosAdicionais)}`, colSpan: 1 }
+            ],
+            [
+                { content: "10. Para atividades exercidas em área externa, há boas condições climáticas?", colSpan: 8 },
+                { content: "NA ( )", colSpan: 1 },
+                { content: `S ${marcar(climaBom)}`, colSpan: 2 },
+                { content: `N ${marcar(!climaBom)}`, colSpan: 1 }
+            ],
+            [
+                { content: "Procedimentos que devem ser completados caso a atividade exija o uso de Escada", colSpan: 12, styles: { fillColor: cinza, fontStyle: "bold", halign: "center" } }
+            ],
+            [
+                { content: "11. As escadas a serem usadas estão dentro de padrões de segurança?", colSpan: 8 },
+                { content: `NA ${marcar(!usaEscada)}`, colSpan: 1, styles: { halign: "center" } },
+                { content: `S ${marcar(usaEscada && escadaPadrao)}`, colSpan: 2, styles: { halign: "center" } },
+                { content: "N ( )", colSpan: 1, styles: { halign: "center" } }
+            ],
+            [
+                { content: "12. A escada está apoiada em piso resistente, nivelado e não escorregadio?", colSpan: 8 },
+                { content: `NA ${marcar(!usaEscada)}`, colSpan: 1, styles: { halign: "center" } },
+                { content: `S ${marcar(usaEscada && escadaApoio)}`, colSpan: 2, styles: { halign: "center" } },
+                { content: "N ( )", colSpan: 1, styles: { halign: "center" } }
+            ],
+            [
+                { content: "13. As escadas contem antiderrapantes?", colSpan: 8 },
+                { content: `NA ${marcar(!usaEscada)}`, colSpan: 1, styles: { halign: "center" } },
+                { content: `S ${marcar(usaEscada && escadaAntiderrapante)}`, colSpan: 2, styles: { halign: "center" } },
+                { content: "N ( )", colSpan: 1, styles: { halign: "center" } }
+            ],
+            [
+                { content: "14. A escada de abrir possui sistema que a mantenha com abertura constante?", colSpan: 8 },
+                { content: `NA ${marcar(!usaEscada)}`, colSpan: 1, styles: { halign: "center" } },
+                { content: `S ${marcar(usaEscada && escadaSistemaAbertura)}`, colSpan: 2, styles: { halign: "center" } },
+                { content: "N ( )", colSpan: 1, styles: { halign: "center" } }
+            ],
+            [
+                { content: `Equipe: ${reg.equipe || "-"}   |   Técnico Responsável: ${reg.tecnico || "-"}   |   Assinatura / Responsável Técnico`, colSpan: 12, styles: { minCellHeight: 14, valign: "bottom", halign: "center", fontStyle: "bold" } }
+            ],
+            [
+                { content: "Legenda: N/A – “não se aplica”; N – “não”; S – “sim”.", colSpan: 12, styles: { halign: "center", fontSize: 7.5 } }
+            ]
+        ];
+
+        doc.autoTable({
+            startY: 8,
+            margin: { left: 8, right: 8, bottom: 8 },
+            body: body,
+            theme: "grid",
+            styles: {
+                font: "helvetica",
+                fontSize: 7.8,
+                textColor: [20, 20, 20],
+                lineColor: border,
+                lineWidth: 0.25,
+                cellPadding: 1.5,
+                valign: "middle",
+                overflow: "linebreak"
+            }
+        });
+    }
+
+    function exportarPDFTrabalhoAltura(idx) {
+        const reg = cacheRelatorioAtual.registrosDetalhados[idx];
+        if (!reg) return;
+        const { jsPDF } = window.jspdf;
+        const doc = new jsPDF("p", "mm", "a4");
+        montarFichaAlturaPDF(doc, reg, cacheRelatorioAtual.filial);
+        doc.save(`Trabalho_Altura_OS_${reg.numero_os}_${cacheRelatorioAtual.filial}.pdf`);
+    }
+
     document.getElementById("btnExportarPDFRelatorio").addEventListener("click", () => {
         if (!cacheRelatorioAtual.headers || cacheRelatorioAtual.headers.length === 0) {
             return alert("Gere um relatório primeiro antes de exportar em PDF.");
         }
-        const { jsPDF } = window.jspdf;
-        const doc = new jsPDF("l", "mm", "a4");
 
-        const agora = new Date();
-        const pad = n => String(n).padStart(2, "0");
-        const dataRel = `${pad(agora.getDate())}/${pad(agora.getMonth() + 1)}/${agora.getFullYear()} ${pad(agora.getHours())}:${pad(agora.getMinutes())}`;
+        abaterMateriaisFixosNoEstoqueSeNecessario(() => {
+            const { jsPDF } = window.jspdf;
+            const agora = new Date();
+            const pad = n => String(n).padStart(2, "0");
+            const dataRel = `${pad(agora.getDate())}/${pad(agora.getMonth() + 1)}/${agora.getFullYear()} ${pad(agora.getHours())}:${pad(agora.getMinutes())}`;
 
-        doc.setFontSize(14);
-        doc.setTextColor(0, 105, 92);
-        doc.setFont("helvetica", "bold");
-        doc.text("Ecomix Gestão e Planejamento — Relatório Gerencial", 14, 15);
-
-        doc.setFontSize(10);
-        doc.setTextColor(40, 40, 40);
-        doc.setFont("helvetica", "normal");
-        doc.text(`Tipo: ${cacheRelatorioAtual.tipo} | Filial: ${cacheRelatorioAtual.filial} | Período: ${cacheRelatorioAtual.periodoTxt} | Gerado em: ${dataRel}`, 14, 21);
-
-        doc.autoTable({
-            startY: 26,
-            head: [cacheRelatorioAtual.headers],
-            body: cacheRelatorioAtual.rows,
-            theme: "grid",
-            headStyles: { fillColor: [111, 66, 193], textColor: [255, 255, 255], fontStyle: "bold" },
-            styles: { fontSize: 8.5, cellPadding: 2 }
-        });
-
-        let proxY = (doc.lastAutoTable && doc.lastAutoTable.finalY) ? doc.lastAutoTable.finalY + 10 : 80;
-        if (cacheRelatorioAtual.tipo === "atividade_equipe") {
-            const cBarras = document.getElementById("canvasBarrasEquipe");
-            const cFatia = document.getElementById("canvasFatiaEquipe");
-            if (cBarras && cFatia && !document.getElementById("blocoGraficosEquipe").classList.contains("hidden")) {
-                try {
-                    if (proxY + 65 > 195) {
-                        doc.addPage();
-                        proxY = 15;
-                    }
-                    doc.addImage(cBarras.toDataURL("image/png"), "PNG", 14, proxY, 125, 65);
-                    doc.addImage(cFatia.toDataURL("image/png"), "PNG", 148, proxY, 125, 65);
-                } catch (e) {}
+            if (cacheRelatorioAtual.tipo === "trabalho_altura") {
+                const regs = cacheRelatorioAtual.registrosDetalhados || [];
+                if (regs.length === 0) return alert("Nenhum registro de trabalho em altura para exportar.");
+                const doc = new jsPDF("p", "mm", "a4");
+                regs.forEach((reg, i) => {
+                    if (i > 0) doc.addPage();
+                    montarFichaAlturaPDF(doc, reg, cacheRelatorioAtual.filial);
+                });
+                doc.save(`Relatorio_trabalho_altura_${cacheRelatorioAtual.filial}.pdf`);
+                return;
             }
-        }
 
-        doc.save(`Relatorio_${cacheRelatorioAtual.tipo}_${cacheRelatorioAtual.filial}.pdf`);
+            const doc = new jsPDF("l", "mm", "a4");
+            adicionarCabecalhoPadraoRelatorioPDF(
+                doc,
+                "ECOMIX GESTÃO E PLANEJAMENTO — RELATÓRIO GERENCIAL",
+                `Tipo: ${cacheRelatorioAtual.tipo} | Filial: ${cacheRelatorioAtual.filial} | Período: ${cacheRelatorioAtual.periodoTxt} | Gerado em: ${dataRel}`
+            );
+
+            const colsPDF = cacheRelatorioAtual.headers.filter(h => h !== "Ação");
+            const idxAcao = cacheRelatorioAtual.headers.indexOf("Ação");
+            const rowsPDF = cacheRelatorioAtual.rows.map(r => idxAcao >= 0 ? r.filter((_, i) => i !== idxAcao) : r);
+
+            doc.autoTable({
+                startY: 33,
+                head: [colsPDF],
+                body: rowsPDF,
+                theme: "grid",
+                headStyles: { fillColor: [0, 137, 123], textColor: [255, 255, 255], fontStyle: "bold" },
+                styles: { fontSize: 8.5, cellPadding: 2 }
+            });
+
+            let proxY = (doc.lastAutoTable && doc.lastAutoTable.finalY) ? doc.lastAutoTable.finalY + 10 : 80;
+            if (cacheRelatorioAtual.tipo === "atividade_equipe") {
+                const cBarras = document.getElementById("canvasBarrasEquipe");
+                const cFatia = document.getElementById("canvasFatiaEquipe");
+                if (cBarras && cFatia && !document.getElementById("blocoGraficosEquipe").classList.contains("hidden")) {
+                    try {
+                        if (proxY + 65 > 195) {
+                            doc.addPage();
+                            proxY = 15;
+                        }
+                        doc.addImage(cBarras.toDataURL("image/png"), "PNG", 14, proxY, 125, 65);
+                        doc.addImage(cFatia.toDataURL("image/png"), "PNG", 148, proxY, 125, 65);
+                        proxY += 74;
+                    } catch (e) {}
+                }
+            }
+
+            if (cacheRelatorioAtual.tipo === "uso_material_tecnico") {
+                if (proxY + 32 > 195) {
+                    doc.addPage();
+                    proxY = 20;
+                }
+                const tecAss = document.getElementById("relTecnico").value || sessao.usuario || "";
+                const supAss = sessao.usuario || "";
+                doc.setFont("helvetica", "normal");
+                doc.setFontSize(9.5);
+                doc.setTextColor(30, 30, 30);
+
+                doc.line(14, proxY + 12, 130, proxY + 12);
+                doc.text(`Data e Assinatura do Técnico (${tecAss}): ____/____/2026`, 14, proxY + 17);
+
+                doc.line(155, proxY + 12, 280, proxY + 12);
+                doc.text(`Data e Assinatura do Supervisor (${supAss}): ____/____/2026`, 155, proxY + 17);
+            }
+
+            doc.save(`Relatorio_${cacheRelatorioAtual.tipo}_${cacheRelatorioAtual.filial}.pdf`);
+        });
     });
 
     document.getElementById("btnExportarCSVRelatorio").addEventListener("click", () => {
         if (!cacheRelatorioAtual.headers || cacheRelatorioAtual.headers.length === 0) {
             return alert("Gere um relatório primeiro antes de exportar em CSV.");
         }
-        const escapeCSV = (val) => `"${String(val ?? "").replace(/"/g, '""')}"`;
-        const linhas = [
-            cacheRelatorioAtual.headers.map(escapeCSV).join(";"),
-            ...cacheRelatorioAtual.rows.map(r => r.map(escapeCSV).join(";"))
-        ];
-        const blob = new Blob(["\uFEFF" + linhas.join("\n")], { type: "text/csv;charset=utf-8;" });
-        const link = document.createElement("a");
-        link.href = URL.createObjectURL(blob);
-        link.download = `Relatorio_${cacheRelatorioAtual.tipo}_${cacheRelatorioAtual.filial}.csv`;
-        link.click();
+
+        abaterMateriaisFixosNoEstoqueSeNecessario(() => {
+            const colsCSV = cacheRelatorioAtual.headers.filter(h => h !== "Ação");
+            const idxAcao = cacheRelatorioAtual.headers.indexOf("Ação");
+            const rowsCSV = cacheRelatorioAtual.rows.map(r => idxAcao >= 0 ? r.filter((_, i) => i !== idxAcao) : r);
+
+            const escapeCSV = (val) => `"${String(val ?? "").replace(/"/g, '""')}"`;
+            const linhas = [
+                colsCSV.map(escapeCSV).join(";"),
+                ...rowsCSV.map(r => r.map(escapeCSV).join(";"))
+            ];
+
+            if (cacheRelatorioAtual.tipo === "uso_material_tecnico") {
+                const tecAss = document.getElementById("relTecnico").value || sessao.usuario || "";
+                const supAss = sessao.usuario || "";
+                linhas.push("");
+                linhas.push(`"Data e Assinatura do Técnico (${tecAss}):";____/____/2026`);
+                linhas.push(`"Data e Assinatura do Supervisor (${supAss}):";____/____/2026`);
+            }
+
+            const blob = new Blob(["\uFEFF" + linhas.join("\n")], { type: "text/csv;charset=utf-8;" });
+            const link = document.createElement("a");
+            link.href = URL.createObjectURL(blob);
+            link.download = `Relatorio_${cacheRelatorioAtual.tipo}_${cacheRelatorioAtual.filial}.csv`;
+            link.click();
+        });
     });
 </script>
 </body>
