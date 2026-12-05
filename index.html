@@ -41,6 +41,30 @@
         textarea.expansivel { min-height: 38px; resize: vertical; }
         textarea.infinito { min-height: 110px; resize: vertical; }
 
+        .seletor-busca-box { position: relative; }
+        .lista-dropdown-custom {
+            position: absolute;
+            top: 100%;
+            left: 0;
+            right: 0;
+            max-height: 210px;
+            overflow-y: auto;
+            border: 1px solid #ccc;
+            border-radius: 4px;
+            background: #fafafa;
+            z-index: 200;
+            box-shadow: 0 6px 14px rgba(0,0,0,0.14);
+        }
+        .item-dropdown-custom {
+            padding: 8px 10px;
+            border-bottom: 1px solid #eceff1;
+            cursor: pointer;
+            font-size: 13px;
+            text-align: left;
+        }
+        .item-dropdown-custom:hover { background: #e0f2f1; }
+        .item-dropdown-custom:last-child { border-bottom: none; }
+
         .radio-group { display: flex; align-items: center; gap: 16px; margin-bottom: 10px; flex-wrap: wrap; }
         .radio-group label { margin: 0; font-weight: normal; cursor: pointer; display: flex; align-items: center; gap: 5px; }
         .radio-group input[type="radio"] { width: auto; margin: 0; }
@@ -142,8 +166,10 @@
         <fieldset>
             <legend>Identificação do Serviço</legend>
             <label for="osControladora">Controladora:</label>
-            <input type="text" id="osControladora" list="datalistControladoras" placeholder="Clique para selecionar ou digite para buscar..." required autocomplete="off">
-            <datalist id="datalistControladoras"></datalist>
+            <div class="seletor-busca-box">
+                <input type="text" id="osControladora" placeholder="Clique para selecionar ou digite código / endereço..." required autocomplete="off">
+                <div id="listaControladorasDropdown" class="lista-dropdown-custom hidden"></div>
+            </div>
 
             <label style="margin-top: 8px;">Tipo de Serviço:</label>
             <div class="radio-group">
@@ -716,14 +742,70 @@
         abrirTela("telaNovaOS");
     });
 
-    function preencherCombosNovaOS() {
-        const dl = document.getElementById("datalistControladoras");
-        dl.innerHTML = "";
-        dadosIniciaisFilial.controladoras.forEach(c => {
-            const opt = document.createElement("option");
-            opt.value = c;
-            dl.appendChild(opt);
+    function normalizarListaControladoras(rawList) {
+        return (rawList || []).map(item => {
+            if (typeof item === "string") {
+                return { codigo: item, endereco: "", rotulo: item };
+            }
+            const codigo = String(item.codigo || item.numero || item.rotulo || "").trim();
+            const endereco = String(item.endereco || item.descricao || "").trim();
+            const rotulo = item.rotulo || (endereco ? `${codigo} - ${endereco}` : codigo);
+            return { codigo, endereco, rotulo };
+        }).filter(x => x.rotulo);
+    }
+
+    function renderListaControladorasDropdown(filtroTexto = "") {
+        const dropdown = document.getElementById("listaControladorasDropdown");
+        const termo = String(filtroTexto || "").trim().toLowerCase();
+        const lista = normalizarListaControladoras(dadosIniciaisFilial.controladoras);
+
+        const filtrados = termo
+            ? lista.filter(item =>
+                item.rotulo.toLowerCase().includes(termo) ||
+                item.codigo.toLowerCase().includes(termo) ||
+                item.endereco.toLowerCase().includes(termo)
+              )
+            : lista;
+
+        dropdown.innerHTML = "";
+
+        if (filtrados.length === 0) {
+            dropdown.innerHTML = `<div class="item-dropdown-custom" style="color:#666; cursor:default;">Nenhuma controladora encontrada.</div>`;
+            dropdown.classList.remove("hidden");
+            return;
+        }
+
+        filtrados.forEach(item => {
+            const div = document.createElement("div");
+            div.className = "item-dropdown-custom";
+            div.innerHTML = item.endereco
+                ? `<b>${item.codigo}</b> - ${item.endereco}`
+                : `<b>${item.codigo}</b>`;
+
+            div.addEventListener("mousedown", (e) => {
+                e.preventDefault();
+                document.getElementById("osControladora").value = item.rotulo;
+                dropdown.classList.add("hidden");
+            });
+
+            dropdown.appendChild(div);
         });
+
+        dropdown.classList.remove("hidden");
+    }
+
+    const inputControladora = document.getElementById("osControladora");
+    inputControladora.addEventListener("focus", () => renderListaControladorasDropdown(inputControladora.value));
+    inputControladora.addEventListener("click", () => renderListaControladorasDropdown(inputControladora.value));
+    inputControladora.addEventListener("input", () => renderListaControladorasDropdown(inputControladora.value));
+    inputControladora.addEventListener("blur", () => {
+        setTimeout(() => {
+            document.getElementById("listaControladorasDropdown").classList.add("hidden");
+        }, 150);
+    });
+
+    function preencherCombosNovaOS() {
+        document.getElementById("listaControladorasDropdown").classList.add("hidden");
 
         const boxCod = document.getElementById("listaCodigosContainer");
         boxCod.innerHTML = "";
